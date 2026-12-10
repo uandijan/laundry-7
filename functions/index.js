@@ -294,3 +294,58 @@ exports.cancelLaundry = onCall(async request => {
     return {complete: true};
   });
 });
+
+exports.listResidentDirectory = onCall(async request => {
+  const uid = laundryActor(request);
+  const [actor, deleted] = await db.getAll(db.doc(`users/${uid}`), db.doc(`deleted_users/${uid}`));
+  if (deleted.exists || !(actor.get('role') === 'admin' ||
+      (actor.get('role') === 'student_council' && actor.get('view_students') === true))) {
+    throw new HttpsError('permission-denied', 'Нет доступа к базе жильцов.');
+  }
+  const fields = ['name', 'room', 'group', 'account_verified', 'role', 'resident_badge'];
+  const snapshot = await db.collection('users').select(...fields).get();
+  return {residents: snapshot.docs.map(record => ({id: record.id, ...record.data()}))};
+});
+
+exports.cancelBrsOperation = onCall(async request => {
+  const uid = laundryActor(request);
+  const id = request.data?.id;
+  const reason = typeof request.data?.reason === 'string' ? request.data.reason.trim() : '';
+  if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(id) || !reason || reason.length > 2000) {
+    throw new HttpsError('invalid-argument', 'Укажите причину отмены (до 2000 символов).');
+  }
+  return db.runTransaction(async tx => {
+    const actorRef = db.doc(`users/${uid}`);
+    const publicRef = db.doc(`brs_transactions/${id}`);
+    const auditRef = db.doc(`brs_audit/${id}`);
+    const viewRef = db.doc(`brs_view/${id}`);
+    const [actor, deleted, entry, audit, view] = await tx.getAll(
+      actorRef, db.doc(`deleted_users/${uid}`), publicRef, auditRef, viewRef
+    );
+    const admin = actor.get('role') === 'admin';
+    if (deleted.exists || !(admin ||
+        (actor.get('role') === 'student_council' && actor.get('brs_cancel') === true && audit.get('created_by') === uid))) {
+      throw new HttpsError('permission-denied', 'Нет права отменять эту операцию.');
+    }
+    const recipient = entry.get('student_uid');
+    if (!entry.exists || typeof recipient !== 'string' || !recipient ||
+        (await tx.get(db.doc(`deleted_users/${recipient}`))).exists) {
+      throw new HttpsError('not-found', 'Операция недоступна.');
+    }
+    if (entry.get('cancelled') === true) {
+      throw new HttpsError('failed-precondition', 'Операция уже отменена. Обновите историю.');
+    }
+    const author = audit.get('created_by');
+    const manager = typeof author === 'string' && author
+      ? await tx.get(db.doc(`brs_manager_ops/${author}/items/${id}`)) : null;
+    const visible = {cancelled: true, cancelled_reason: reason, cancelled_at: FieldValue.serverTimestamp()};
+    const clearIdentity = {cancelled_by: FieldValue.delete(), cancelled_by_name: FieldValue.delete()};
+    tx.update(publicRef, {...visible, ...clearIdentity});
+    if (view.exists) tx.update(viewRef, {cancelled: true, ...clearIdentity});
+    if (manager?.exists) tx.update(manager.ref, {...visible, ...clearIdentity});
+    const privatePatch = {...visible, cancelled_by: uid, cancelled_by_name: actor.get('name') || ''};
+    if (audit.exists) tx.update(auditRef, privatePatch);
+    else tx.create(auditRef, {...entry.data(), ...privatePatch});
+    return {complete: true};
+  });
+});
