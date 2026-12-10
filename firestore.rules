@@ -28,11 +28,9 @@ service cloud.firestore {
     function brsManager() {
       return signedIn() && hasBrsManage(userDoc().data);
     }
-    function brsCanceller() {
-      return isAdmin() || (isCouncil() && userDoc().data.get('brs_cancel', false) == true);
-    }
-    function ownManagerCopy(txId) {
-      return exists(/databases/$(database)/documents/brs_manager_ops/$(request.auth.uid)/items/$(txId));
+    function noBrsAuthor(data) {
+      return !data.keys().hasAny(['created_by', 'created_by_name', 'created_by_role',
+        'cancelled_by', 'cancelled_by_name', 'cancelled_by_role']);
     }
     function validRoom(room) {
       return room is string
@@ -50,9 +48,9 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow get: if signedIn() && (
-        request.auth.uid == uid || canViewStudents()
+        request.auth.uid == uid || isAdmin()
       );
-      allow list: if canViewStudents();
+      allow list: if isAdmin();
       allow create: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.role == 'resident'
@@ -65,6 +63,7 @@ service cloud.firestore {
       allow update: if isAdmin() || (
         isCouncil()
         && request.auth.uid != uid
+        && resource.data.role != 'admin'
         && userDoc().data.get('view_students', false) == true
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['account_verified', 'updated_at'])
@@ -94,7 +93,8 @@ service cloud.firestore {
       allow read: if signedIn() && (
         resource.data.uid == request.auth.uid
         || isAdmin()
-        || (isCouncil() && resource.data.get('booked_by', '') == request.auth.uid)
+        || (isCouncil() && resource.data.get('booked_by', '') == request.auth.uid
+          && !resource.data.keys().hasAny(['phone', 'email']))
       );
       allow write: if false;
     }
@@ -123,18 +123,8 @@ service cloud.firestore {
       allow read: if signedIn() && (
         isAdmin() || resource.data.student_uid == request.auth.uid
       );
-      allow create: if brsManager()
-        && !request.resource.data.keys().hasAny(['created_by', 'created_by_name']);
-      allow update: if isAdmin() || (
-        brsCanceller()
-        && ownManagerCopy(txId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'cancelled', 'cancelled_by', 'cancelled_by_name',
-          'cancelled_reason', 'cancelled_at'
-        ])
-        && request.resource.data.cancelled == true
-        && request.resource.data.cancelled_by == request.auth.uid
-      );
+      allow create: if brsManager() && noBrsAuthor(request.resource.data);
+      allow update: if false;
       allow delete: if isAdmin()
         && resource.data.student_uid is string
         && !exists(/databases/$(database)/documents/users/$(resource.data.student_uid));
@@ -170,11 +160,7 @@ service cloud.firestore {
           'reason_name', 'comment', 'created_date', 'created_label', 'created_ms', 'cancelled'
         ])
         && request.resource.data.comment is string;
-      allow update: if isAdmin() || (
-        brsCanceller() && ownManagerCopy(txId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cancelled'])
-        && request.resource.data.cancelled == true
-      );
+      allow update: if isAdmin() && noBrsAuthor(request.resource.data);
       allow delete: if isAdmin()
         && resource.data.student_uid is string
         && !exists(/databases/$(database)/documents/users/$(resource.data.student_uid));
@@ -183,33 +169,16 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow create: if brsManager()
         && request.resource.data.created_by == request.auth.uid;
-      allow update: if isAdmin() || (
-        brsCanceller()
-        && resource.data.created_by == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'cancelled', 'cancelled_by', 'cancelled_by_name',
-          'cancelled_reason', 'cancelled_at'
-        ])
-        && request.resource.data.cancelled == true
-        && request.resource.data.cancelled_by == request.auth.uid
-      );
+      allow update: if false;
       allow delete: if isAdmin()
         && resource.data.student_uid is string
         && !exists(/databases/$(database)/documents/users/$(resource.data.student_uid));
     }
     match /brs_manager_ops/{managerUid}/items/{txId} {
       allow read: if signedIn() && (isAdmin() || request.auth.uid == managerUid);
-      allow create: if brsManager() && request.auth.uid == managerUid;
-      allow update: if isAdmin() || (
-        brsCanceller()
-        && request.auth.uid == managerUid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'cancelled', 'cancelled_by', 'cancelled_by_name',
-          'cancelled_reason', 'cancelled_at'
-        ])
-        && request.resource.data.cancelled == true
-        && request.resource.data.cancelled_by == request.auth.uid
-      );
+      allow create: if brsManager() && request.auth.uid == managerUid
+        && noBrsAuthor(request.resource.data);
+      allow update: if false;
       allow delete: if isAdmin() && (
         !exists(/databases/$(database)/documents/users/$(managerUid))
         || (resource.data.student_uid is string

@@ -2268,19 +2268,19 @@ html.is-android .profile-avatar{background:linear-gradient(145deg,#1687ff,#66bbf
 .database-search-row .admin-search-wrap,.database-search-row .brs-rating-search{flex:1;min-width:0;margin:0}
 .database-filter-button,.database-filter-reset{flex:0 0 auto;min-height:52px;border-radius:17px;border:1px solid rgba(255,255,255,.86);box-shadow:0 8px 20px rgba(40,80,120,.12);font-weight:850;cursor:pointer}
 .database-filter-button{padding:0 13px;background:linear-gradient(145deg,#f7fbff,#dbeeff);color:#17436c}
-.database-filter-button.is-active{background:linear-gradient(145deg,#188bfa,#2876df);color:#fff}
+.database-filter-button.is-active{background:#dcecff;color:#194573;border-color:#aacbeb;box-shadow:0 6px 16px rgba(49,101,158,.14)}
 .database-filter-reset{width:48px;background:rgba(255,255,255,.84);color:#315b7c;font-size:23px}
 .database-filter-sheet .filter-fields{display:grid;gap:12px;margin:16px 0}
 .database-filter-sheet label{margin:0 0 6px;color:#476782;font-weight:800}
 .database-filter-sheet select{width:100%;min-height:48px;border-radius:14px;border:1px solid #bfd1e1;background:#fff;color:#173b64;padding:0 12px}
 .admin-stats .stat-card{border:1px solid rgba(255,255,255,.78);cursor:pointer;color:inherit;font:inherit}
-.admin-stats .stat-card.is-active{background:linear-gradient(145deg,rgba(27,137,249,.94),rgba(48,107,207,.92))!important;border-color:rgba(255,255,255,.9);box-shadow:0 8px 22px rgba(26,112,204,.23)}
-.admin-stats .stat-card.is-active span,.admin-stats .stat-card.is-active b{color:#fff}
+.admin-stats .stat-card.is-active{background:linear-gradient(145deg,#eaf5ff,#cfe5fc)!important;border-color:#aacbeb;box-shadow:0 6px 17px rgba(49,101,158,.15)}
+.admin-stats .stat-card.is-active span,.admin-stats .stat-card.is-active b{color:#194573}
 #adminHistory .history-entry{width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit}
 #adminHistory .history-entry:active{transform:scale(.99)}
 .brs-rating-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .brs-rating-heading .title{margin:0}
-.brs-excel-export{width:auto;margin:0;min-height:42px;padding:8px 14px;background:linear-gradient(145deg,#208dff,#2674db);color:#fff;border-color:rgba(255,255,255,.8);box-shadow:0 8px 20px rgba(28,110,200,.25)}
+.brs-excel-export{width:auto;margin:0;min-height:42px;padding:8px 14px;background:#fff;color:#194573;border-color:#d6e2ed;box-shadow:0 6px 16px rgba(40,80,120,.12)}
 @media(max-width:420px){.database-filter-button{padding:0 10px;font-size:12px}.database-filter-reset{width:40px}.brs-rating-heading .title{font-size:23px}}
 .user-card-main{min-width:0}
 #adminPage .verification-badge,.user-detail-head .verification-badge{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin:0 0 8px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:850;line-height:1.2;color:#fff;border:1px solid rgba(255,255,255,.65);text-shadow:none}
@@ -2366,6 +2366,7 @@ body{background:transparent!important}
 .user-role-badge.role-resident,.user-detail-role.role-resident{background:linear-gradient(135deg,#356bd4,#6998ee)!important;color:#fff!important}
 .user-role-badge.role-student_council,.user-detail-role.role-student_council{background:linear-gradient(135deg,#8150ca,#ae78e5)!important;color:#fff!important}
 .user-detail-role.role-admin{background:linear-gradient(135deg,#264967,#507694)!important;color:#fff!important}
+.brs-block-picker{margin-top:14px}.brs-block-picker .filter-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}.brs-block-picker .secondary{width:auto;margin:0;padding:0 12px}.brs-block-picker button:disabled{opacity:.52}
 .database-filter-button,.database-filter-reset,.admin-stats .stat-card{transition:transform .22s var(--motion-ease),box-shadow .24s ease,background .24s ease!important}
 /* One rounded permission card with quiet dividers instead of nested rectangles. */
 #modal.user-detail-mode .brs-permission-box{
@@ -2600,7 +2601,7 @@ function ownBookingDialog(date,h,m){
 }
 async function residentPicker(date,h,m){
   $('#sheet').innerHTML=`<h2>Записать жильца</h2><p class="muted">Машина №${m} · ${fmt(date)} · ${pad(h)}:00–${pad(h+1)}:00</p><label>Найти жильца</label><input id="residentSearch" class="input" type="search" placeholder="Комната 3.3.2 или ФИО" autocomplete="off"><div class="profile-hint">Начните вводить номер комнаты или имя.</div><div id="residentResults" class="resident-search-results"><div class="loader">Загружаем жильцов…</div></div><button id="pickerBack" class="secondary" style="margin-top:12px">Назад</button>`;$('#pickerBack').onclick=()=>create(date,h,m);
-  try{const snap=await getDocs(collection(db,'users'));const users=snap.docs.map(d=>({id:d.id,...d.data()})).filter(u=>u.id!==me.uid&&u.role!=='admin');const render=()=>{const q=$('#residentSearch').value.trim().toLowerCase();const found=users.filter(u=>!q||`${u.room||''} ${u.name||''}`.toLowerCase().includes(q)).slice(0,30);$('#residentResults').innerHTML=found.length?found.map(u=>`<button class="resident-result" data-pick="${u.id}"><b>${esc(u.name||'Без имени')}</b><small>Комната ${esc(u.room||'—')}</small></button>`).join(''):'<div class="empty">Никого не нашли</div>';$$('[data-pick]').forEach(b=>b.onclick=()=>confirmResident(date,h,m,users.find(u=>u.id===b.dataset.pick)))};$('#residentSearch').oninput=render;render()}catch(e){$('#residentResults').innerHTML='<div class="empty">Не удалось загрузить жильцов</div>'}
+  try{const users=(await readResidentDirectory()).filter(u=>u.id!==me.uid&&u.role!=='admin');const render=()=>{const q=$('#residentSearch').value.trim().toLowerCase();const found=users.filter(u=>!q||`${u.room||''} ${u.name||''}`.toLowerCase().includes(q)).slice(0,30);$('#residentResults').innerHTML=found.length?found.map(u=>`<button class="resident-result" data-pick="${u.id}"><b>${esc(u.name||'Без имени')}</b><small>Комната ${esc(u.room||'—')}</small></button>`).join(''):'<div class="empty">Никого не нашли</div>';$$('[data-pick]').forEach(b=>b.onclick=()=>confirmResident(date,h,m,users.find(u=>u.id===b.dataset.pick)))};$('#residentSearch').oninput=render;render()}catch(e){$('#residentResults').innerHTML='<div class="empty">Не удалось загрузить жильцов</div>'}
 }
 function confirmResident(date,h,m,u){if(!u)return;$('#sheet').innerHTML=`<h2>Подтвердите запись</h2><p class="muted">Машина №${m} · ${fmt(date)} · ${pad(h)}:00–${pad(h+1)}:00</p><div class="selected-resident"><b>${esc(u.name||'Без имени')}</b><div class="meta">Комната ${esc(u.room||'—')}</div></div><div class="limit-note">Эта запись учитывается в лимите того, кто её оформляет.</div><div class="sheet-actions"><button id="residentBack" class="secondary">Назад</button><button id="cSave" class="primary">Забронировать</button></div>`;$('#residentBack').onclick=()=>residentPicker(date,h,m);$('#cSave').onclick=()=>saveBooking(date,h,m,u,$('#cSave'))}
 function create(date,h,m){
@@ -2706,32 +2707,24 @@ function renderAdminUsers(){
   const q=($("#adminUserSearch")?.value||"").trim().toLowerCase();
   const {status,floor}=adminListFilter;
 
-  const total=adminUsersCache.length;
-  const residents=adminUsersCache.filter(u=>u.role==="resident").length;
-  const council=adminUsersCache.filter(u=>u.role==="student_council").length;
-
-  if($("#statTotal")) $("#statTotal").textContent=total;
-  if($("#statResidents")) $("#statResidents").textContent=residents;
-  if($("#statCouncil")) $("#statCouncil").textContent=council;
-  $$('[data-user-role]').forEach(button=>{const active=button.dataset.userRole===adminRoleFilter;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active))});
-  updateDatabaseFilterButton("users");
-
-  const filtered=adminUsersCache.filter(u=>{
-    if(adminRoleFilter!=="all"&&u.role!==adminRoleFilter)return false;
+  const matching=adminUsersCache.filter(u=>{
     if(status==="verified"&&u.account_verified!==true)return false;
     if(status==="unverified"&&u.account_verified===true)return false;
     if(floor!=="all"&&roomFloor(u.room)!==floor)return false;
-    if(!q) return true;
-    const hay=[
-      u.name||"",
-      u.room||"",
-      u.group||"",
-      u.phone||"",
-      u.email||"",
-      role(u.role)||""
-    ].join(" ").toLowerCase();
-    return hay.includes(q);
+    const fields=[u.name,u.room,u.group,role(u.role)];
+    if(profile.role==="admin")fields.push(u.phone,u.email);
+    return !q||fields.join(" ").toLowerCase().includes(q);
   });
+  $("#statTotal").textContent=matching.length;
+  $("#statResidents").textContent=matching.filter(u=>u.role==="resident").length;
+  $("#statCouncil").textContent=matching.filter(u=>u.role==="student_council").length;
+  $$("[data-user-role]").forEach(button=>{
+    const active=button.dataset.userRole===adminRoleFilter;
+    button.classList.toggle("is-active",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+  updateDatabaseFilterButton("users");
+  const filtered=matching.filter(u=>adminRoleFilter==="all"||u.role===adminRoleFilter);
   const pageCount=Math.max(1,Math.ceil(filtered.length/adminUsersPageSize));
   adminUsersPage=Math.min(adminUsersPage,pageCount-1);
   const visible=filtered.slice(adminUsersPage*adminUsersPageSize,(adminUsersPage+1)*adminUsersPageSize);
@@ -2746,8 +2739,7 @@ function renderAdminUsers(){
           <span class="verification-badge ${u.account_verified===true?"is-verified":"is-unverified"}">${u.account_verified===true?"Подтверждён":"Не подтверждён"}</span>
           <div class="item-title">${esc(u.name||"Без имени")}${u.id!==me.uid&&u.resident_badge?` <span class="resident-badge-inline">${esc(u.resident_badge)}</span>`:""}</div>
           <div class="meta">
-            Комната ${esc(u.room||"—")} · Группа ${esc(u.group||"—")}<br>
-            ${esc(u.phone||"—")}${u.email?` · ${esc(u.email)}`:""}
+            Комната ${esc(u.room||"—")} · Группа ${esc(u.group||"—")}${profile.role==="admin"?"<br>"+esc(u.phone||"—")+(u.email?" · "+esc(u.email):""):""}
           </div>
         </div>
         ${profile.role!=="admin"||u.id===me.uid
@@ -2806,8 +2798,7 @@ function renderAdminUsers(){
       <div class="user-detail-grid">
         <div class="user-detail-field"><span>Комната</span><b>${esc(user.room||"—")}</b></div>
         <div class="user-detail-field"><span>Группа</span><b>${esc(user.group||"—")}</b></div>
-        <div class="user-detail-field"><span>Телефон</span><b>${esc(user.phone||"—")}</b></div>
-        <div class="user-detail-field full"><span>Почта</span><b>${esc(user.email||"—")}</b></div>
+        ${profile.role==="admin"?`<div class="user-detail-field"><span>Телефон</span><b>${esc(user.phone||"—")}</b></div><div class="user-detail-field full"><span>Почта</span><b>${esc(user.email||"—")}</b></div>`:""}
         <div class="user-detail-field full"><span>Роль</span><b>${esc(role(user.role))}</b></div>
       </div>
       ${profile.role==="admin"&&user.role==="student_council"&&user.id!==me.uid?`<div class="glass badge-editor">
@@ -2821,8 +2812,8 @@ function renderAdminUsers(){
       ${profile.role==="admin"&&user.role==="student_council"?`<div class="glass brs-permission-box"><div class="brs-switch-row"><div><b>Управление БРС</b><div class="meta">Начисление и списание баллов</div></div><label class="ios-switch"><input id="detailBrsManage" type="checkbox" ${user.brs_manage?"checked":""}><span></span></label></div><div class="brs-switch-row"><div><b>Отмена операций</b><div class="meta">Разрешить отменять свои операции БРС</div></div><label class="ios-switch"><input id="detailBrsCancel" type="checkbox" ${user.brs_cancel?"checked":""}><span></span></label></div><div class="brs-switch-row"><div><b>Просмотр базы жильцов</b><div class="meta">Просмотр и подтверждение аккаунтов</div></div><label class="ios-switch"><input id="detailViewStudents" type="checkbox" ${user.view_students?"checked":""}><span></span></label></div><div class="brs-switch-row"><div><b>Просмотр базы БРС</b><div class="meta">Рейтинг и история баллов без авторов операций</div></div><label class="ios-switch"><input id="detailViewBrs" type="checkbox" ${user.view_brs?"checked":""}><span></span></label></div></div>`:""}
 
       <div class="user-detail-actions">
-        ${user.phone?`<a class="secondary user-action-link" href="tel:${esc(user.phone)}">Позвонить</a>`:""}
-        ${user.email?`<a class="secondary user-action-link" href="mailto:${esc(user.email)}">Написать</a>`:""}
+        ${profile.role==="admin"&&user.phone?`<a class="secondary user-action-link" href="tel:${esc(user.phone)}">Позвонить</a>`:""}
+        ${profile.role==="admin"&&user.email?`<a class="secondary user-action-link" href="mailto:${esc(user.email)}">Написать</a>`:""}
       </div>`;
     animateSheetFrom(card);
     $("#userDetailClose").onclick=close;
@@ -2870,15 +2861,21 @@ $$("[data-delete-user]").forEach(btn=>btn.onclick=()=>{
   if($("#adminNext"))$("#adminNext").onclick=()=>{adminUsersPage++;renderAdminUsers();window.scrollTo(0,0)};
 }
 
+async function readResidentDirectory(){
+  if(profile.role==="admin"){
+    const snapshot=await getDocs(collection(db,"users"));
+    return snapshot.docs.map(record=>({id:record.id,...record.data()}));
+  }
+  const {data}=await httpsCallable(functions,"listResidentDirectory")();
+  return data.residents;
+}
+
 async function adminUsers(){
   if(!canViewStudents())return;
   $("#adminUsers").innerHTML='<div class="loader">Загружаем…</div>';
   adminUsersPage=0;
   try{
-    const s=await getDocs(collection(db,"users"));
-    adminUsersCache=s.docs
-      .map(d=>({id:d.id,...d.data()}))
-      .sort((a,b)=>(a.name||"").localeCompare(b.name||"","ru"));
+    adminUsersCache=(await readResidentDirectory()).sort((a,b)=>(a.name||"").localeCompare(b.name||"","ru"));
     renderAdminUsers();
   }catch(e){
     $("#adminUsers").innerHTML='<div class="glass empty">Не удалось загрузить пользователей</div>';
@@ -3118,7 +3115,7 @@ function openAdminBrsPerson(uid){
     <div class="brs-rating-profile-head">
       <div class="meta">Комната</div><b>${esc(u.room||"—")}</b><div class="meta">${u.account_verified===true?"✓ Аккаунт подтверждён":"Аккаунт не подтверждён"}</div>
       <div class="score-big">${u.brs_score>0?"+":""}${u.brs_score} баллов</div>
-      ${canViewStudents()?`<div class="meta">${esc(u.phone||"Телефон не указан")}${u.email?` · ${esc(u.email)}`:""}</div>`:""}
+      ${profile.role==="admin"?`<div class="meta">${esc(u.phone||"Телефон не указан")}${u.email?` · ${esc(u.email)}`:""}</div>`:""}
     </div>
     <button id="openPersonBrsHistory" class="primary">История БРС</button>
     <button id="closeRatingPerson" class="secondary" style="margin-top:9px">Закрыть</button>`;
@@ -3144,6 +3141,7 @@ function openAdminBrsPersonHistory(uid){
     <div class="brs-person-history">${tx.length?tx.map(t=>`<div class="glass rating-history-item" style="${t.cancelled?'opacity:.55':''}">
       <div class="rating-history-top"><div><b>${esc(t.reason_name||"Операция")}</b>
         <div class="meta">${esc(t.created_label||t.created_date||"—")}${t.cancelled?" · отменено":""}</div>
+        ${profile.role==="admin"&&t.cancelled_by_name?`<div class="meta">Отменил: ${esc(t.cancelled_by_name)}</div>`:""}
         ${t.comment?`<div class="rating-history-comment">${esc(t.comment)}</div>`:""}
       </div><div class="rating-history-points">${Number(t.points||0)>0?"+":""}${Number(t.points||0)}</div></div>
       ${profile.role==="admin"&&!t.cancelled?`<div class="rating-history-actions"><button type="button" data-admin-rating-cancel="${t.id}">Отменить операцию</button></div>`:""}
@@ -3170,13 +3168,8 @@ function openAdminRatingCancel(uid,txId){
     if(!reason)return toast("Укажите причину отмены");
     const btn=$("#adminRatingCancelYes");btn.disabled=true;btn.textContent="Отменяем…";
     try{
-      const patch={cancelled:true,cancelled_by:me.uid,cancelled_by_name:profile.name||"",cancelled_reason:reason,cancelled_at:serverTimestamp()};
-      await updateDoc(doc(db,"brs_transactions",txId),patch);await updateDoc(doc(db,"brs_view",txId),{cancelled:true});
-      try{await updateDoc(doc(db,"brs_audit",txId),patch)}catch(_){}
-      if(t.created_by){
-        try{await updateDoc(doc(db,"brs_manager_ops",t.created_by,"items",txId),patch)}catch(_){}
-      }
-      t.cancelled=true;t.cancelled_by=me.uid;t.cancelled_by_name=profile.name||"";t.cancelled_reason=reason;
+      await saveBrsCancellation(t.id,reason);
+      t.cancelled=true;t.cancelled_by_name=profile.name||"";t.cancelled_reason=reason;
       const row=adminBrsRatingRows.find(x=>x.id===uid);
       if(row)row.brs_score=Number(row.brs_score||0)-Number(t.points||0);
       adminBrsRatingRows.sort((a,b)=>b.brs_score-a.brs_score||String(a.name||"").localeCompare(String(b.name||""),"ru"));
@@ -3198,7 +3191,7 @@ function activeBrsExportTx(t){
   return t.cancelled!==true&&Number.isFinite(points)&&points!==0&&t.student_uid&&
     !/^отмена(?:\s|$)/i.test(String(t.reason_name||""))&&t.operation_type!=="cancel";
 }
-function exportAdminBrsRatingExcel(){
+function exportAdminBrsRatingExcel(order){
   if(profile?.role!=="admin")return;
   if(!adminBrsRatingUsers.length)return toast("Сначала загрузите рейтинг");
   if(!window.XLSX)return toast("Модуль Excel не загрузился");
@@ -3209,7 +3202,14 @@ function exportAdminBrsRatingExcel(){
     const entries=adminBrsRatingTx.filter(t=>byId.has(t.student_uid)&&activeBrsExportTx(t)).sort((a,b)=>Number(a.created_ms||0)-Number(b.created_ms||0));
     for(const t of entries){const score=totals.get(t.student_uid);if(!score)continue;const points=Number(t.points);if(points>0)score.positive+=points;else score.negative+=points}
     const summary=[["№","ФИО","Группа","Комната / блок","Поощрения","Нарушения (баллы)","Итог","Статус"]];
-    const rankedUsers=[...users].sort((a,b)=>{const as=totals.get(a.id),bs=totals.get(b.id);return (bs.positive+bs.negative)-(as.positive+as.negative)||String(a.name||"").localeCompare(String(b.name||""),"ru")});
+    const total=u=>totals.get(u.id).positive+totals.get(u.id).negative;
+    const rankedUsers=[...users];
+    if(order==="points")rankedUsers.sort((a,b)=>total(b)-total(a));
+    if(order==="floor")rankedUsers.sort((a,b)=>{
+      const floorA=Number(roomFloor(a.room))||Infinity;
+      const floorB=Number(roomFloor(b.room))||Infinity;
+      return floorA!==floorB?floorA-floorB:String(a.room||"").localeCompare(String(b.room||""),"ru",{numeric:true});
+    });
     rankedUsers.forEach((u,i)=>{const score=totals.get(u.id);summary.push([i+1,u.name||"Без имени",u.group||"",u.room||"",score.positive,score.negative,score.positive+score.negative,role(u.role)])});
     const diary=[["ФИО","Группа","Комната / блок","Дата","Тип","Событие","Баллы","Ответственный","Примечание"]];
     entries.forEach(t=>{const u=byId.get(t.student_uid);const date=t.created_label||t.created_date||"";diary.push([u?.name||t.student_name||"",u?.group||"",u?.room||t.student_room||"",date,Number(t.points)>0?"Начисление":"Списание",t.reason_name||"Другое",Number(t.points),t.created_by_name||"",t.comment||""])});
@@ -3225,7 +3225,20 @@ function exportAdminBrsRatingExcel(){
     toast("Excel-файл сформирован");
   }catch(e){console.error("Excel export failed:",e);toast("Не удалось экспортировать рейтинг")}
 }
-$("#exportBrsRatingExcel").onclick=exportAdminBrsRatingExcel;
+$("#exportBrsRatingExcel").onclick=event=>{
+  if(profile?.role!=="admin")return;
+  if(!adminBrsRatingUsers.length)return toast("Сначала загрузите рейтинг");
+  $("#modal").classList.remove("hidden");
+  $("#sheet").innerHTML=`<h2>Экспорт в Excel</h2>
+    <label for="brsExportOrder">Нумерация на листе «Свод»</label>
+    <select id="brsExportOrder" class="input"><option value="points">По баллам: от большего к меньшему</option>
+      <option value="name">По фамилии: от А до Я</option><option value="floor">По этажу и комнате</option></select>
+    <div class="sheet-actions"><button id="brsExportCancel" class="secondary" type="button">Отмена</button>
+      <button id="brsExportConfirm" class="primary" type="button">Скачать Excel</button></div>`;
+  animateSheetFrom(event.currentTarget);
+  $("#brsExportCancel").onclick=close;
+  $("#brsExportConfirm").onclick=()=>{exportAdminBrsRatingExcel($("#brsExportOrder").value);close()};
+};
 
 $("#brsRatingSearch").oninput=()=>{brsRatingPage=0;renderAdminBrsRating()};
 $("#clearBrsRatingSearch").onclick=()=>{$("#brsRatingSearch").value="";brsRatingPage=0;renderAdminBrsRating();$("#brsRatingSearch").focus()};
@@ -3243,13 +3256,53 @@ function russianCount(n,one,few,many){const a=Math.abs(Number(n)),m=a%100;if(m>=
 async function renderBrsHome(){const personal=$("#brsPersonal"),work=$("#brsWork");personal.innerHTML='<div class="loader">Загружаем баллы…</div>';work.innerHTML="";try{const tx=await getPublicTxFor(me.uid),score=txSum(tx),month=monthSum(tx);personal.innerHTML=`<div class="glass brs-score brs-manager-card"><div class="who">${esc(profile.name||"Пользователь")}</div><div class="score">${score} ${russianCount(score,"балл","балла","баллов")}</div><div class="month">За этот месяц: ${month>0?'+':''}${month}</div><button id="myBrsHistory" class="small" style="margin-top:12px">Посмотреть мою историю →</button></div>`;$("#myBrsHistory").onclick=()=>{brsHistoryMode="received";brsPage("history")};if(brsManager()){const users=await getBrsUsers();work.innerHTML=`<div class="glass brs-search"><div class="item-title">Управление БРС</div><div class="meta">${users.length} ${russianCount(users.length,"жилец","жильца","жильцов")} · быстрый поиск и операции</div><div class="brs-actions"><button id="quickPlus" class="brs-plus">+ Начислить</button><button id="quickMinus" class="brs-minus">− Списать</button></div></div>`;$("#quickPlus").onclick=()=>{brsOperationSign=1;brsPage("operation")};$("#quickMinus").onclick=()=>{brsOperationSign=-1;brsPage("operation")}}}catch(e){personal.innerHTML='<div class="glass empty">Не удалось загрузить БРС. Проверь правила Firestore.</div>'}}
 async function renderBrsHistory(){const box=$("#brsHistory");box.innerHTML='<div class="loader">Загружаем…</div>';try{if(profile.role==="admin"){box.innerHTML=`<div class="brs-segment"><button id="histMine" class="${brsHistoryMode==='received'?'active':''}">Моя история</button><button id="histOps" class="${brsHistoryMode==='ops'?'active':''}">Операции БРС</button></div><div id="brsHistBody"></div>`;$("#histMine").onclick=()=>{brsHistoryMode="received";renderBrsHistory()};$("#histOps").onclick=()=>{brsHistoryMode="ops";renderBrsHistory()};if(brsHistoryMode==="received"){const a=await getPublicTxFor(me.uid);$("#brsHistBody").innerHTML=a.length?a.map(x=>txHtml(x,"",false)).join(""):'<div class="glass empty">История пока пустая</div>';return}const [audits,liveUsers]=await Promise.all([getDocs(collection(db,"brs_audit")),getDocs(collection(db,"users"))]),liveIds=new Set(liveUsers.docs.map(d=>d.id)),arr=audits.docs.map(d=>({id:d.id,...d.data()})).filter(t=>liveIds.has(t.student_uid)).sort((a,b)=>(b.created_ms||0)-(a.created_ms||0));$("#brsHistBody").innerHTML=`<div class="glass brs-search"><input id="brsAuditSearch" class="input" type="search" placeholder="ФИО, комната или управляющий"></div><div id="brsAuditList" class="brs-list"></div>`;const draw=()=>{const q=$("#brsAuditSearch").value.trim().toLowerCase(),a=arr.filter(x=>!q||`${x.student_name||''} ${x.student_room||''} ${x.created_by_name||''}`.toLowerCase().includes(q));$("#brsAuditList").innerHTML=a.length?a.map(x=>txHtml(x,`<br>Выполнил: ${esc(x.created_by_name||'—')}`)).join(""):'<div class="glass empty">Ничего не найдено</div>';bindTxClicks(a,"audit")};$("#brsAuditSearch").oninput=draw;draw();return}if(brsManager()){box.innerHTML=`<div class="brs-segment"><button class="${brsHistoryMode==='received'?'active':''}" id="histMine">Моя история</button><button class="${brsHistoryMode==='ops'?'active':''}" id="histOps">Мои операции</button></div><div id="brsHistBody"></div>`;$("#histMine").onclick=()=>{brsHistoryMode="received";renderBrsHistory()};$("#histOps").onclick=()=>{brsHistoryMode="ops";renderBrsHistory()};if(brsHistoryMode==="ops"){const snap=await getDocs(collection(db,"brs_manager_ops",me.uid,"items")),a=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.created_ms||0)-(a.created_ms||0));$("#brsHistBody").innerHTML=a.length?a.map(x=>txHtml(x)).join(""):'<div class="glass empty">Вы ещё не проводили операций</div>';bindTxClicks(a,"mine")}else{const a=await getPublicTxFor(me.uid);$("#brsHistBody").innerHTML=a.length?a.map(x=>txHtml(x,"",false)).join(""):'<div class="glass empty">История пока пустая</div>'}return}const a=await getPublicTxFor(me.uid);box.innerHTML=a.length?a.map(x=>txHtml(x,"",false)).join(""):'<div class="glass empty">История пока пустая</div>'}catch(e){box.innerHTML='<div class="glass empty">Не удалось загрузить историю</div>'}}
 function bindTxClicks(arr,mode){$$('[data-tx]').forEach(el=>el.onclick=()=>{const t=arr.find(x=>x.id===el.dataset.tx);if(t)openBrsTx(t,mode)})}
-function openBrsTx(t,mode){const canCancel=!t.cancelled&&(profile.role==="admin"||(brsCanceller()&&mode==="mine"));$("#modal").classList.remove("hidden");$("#sheet").innerHTML=`<h2>Операция БРС</h2><div class="user-detail-grid"><div class="user-detail-field full"><span>Житель</span><b>${esc(t.student_name||'—')}</b></div><div class="user-detail-field"><span>Комната</span><b>${esc(t.student_room||'—')}</b></div><div class="user-detail-field"><span>Баллы</span><b>${Number(t.points)>0?'+':''}${Number(t.points||0)}</b></div><div class="user-detail-field full"><span>Основание</span><b>${esc(t.reason_name||'—')}</b></div>${profile.role==='admin'?`<div class="user-detail-field full"><span>Выполнил</span><b>${esc(t.created_by_name||'—')}</b></div>`:''}<div class="user-detail-field full"><span>Дата</span><b>${esc(t.created_label||t.created_date||'—')}</b></div>${t.comment?`<div class="user-detail-field full"><span>Комментарий</span><b>${esc(t.comment)}</b></div>`:''}</div>${t.cancelled?'<div class="confirm-note">Операция отменена</div>':canCancel?'<button id="cancelBrsTx" class="secondary danger" style="margin-top:14px">Отменить операцию</button>':''}<button id="closeBrsTx" class="secondary" style="margin-top:9px">Закрыть</button>`;$("#closeBrsTx").onclick=close;if($("#cancelBrsTx"))$("#cancelBrsTx").onclick=()=>cancelBrsTx(t,mode)}
-function cancelBrsTx(t,mode){if(!(profile.role==="admin"||(brsCanceller()&&mode==="mine")))return;$("#sheet").innerHTML=`<h2>Отменить операцию?</h2><p class="muted">${esc(t.reason_name||'Операция')} · ${esc(t.student_name||'')}</p><label>Причина отмены</label><textarea id="cancelBrsReason" class="input" rows="3" placeholder="Укажите причину"></textarea><div class="sheet-actions"><button id="cancelBrsNo" class="secondary">Назад</button><button id="cancelBrsYes" class="primary cancel-danger">Отменить операцию</button></div>`;$("#cancelBrsNo").onclick=()=>openBrsTx(t,mode);$("#cancelBrsYes").onclick=async()=>{const reason=$("#cancelBrsReason").value.trim();if(!reason)return toast("Укажите причину отмены");const b=$("#cancelBrsYes");b.disabled=true;b.textContent="Отменяем…";try{const data={cancelled:true,cancelled_by:me.uid,cancelled_by_name:profile.name||'',cancelled_reason:reason,cancelled_at:serverTimestamp()};const batch=writeBatch(db);batch.update(doc(db,"brs_transactions",t.id),data);batch.update(doc(db,"brs_audit",t.id),data);batch.update(doc(db,"brs_view",t.id),{cancelled:true});if(mode==="mine")batch.update(doc(db,"brs_manager_ops",me.uid,"items",t.id),data);else if(profile.role==="admin"&&t.created_by)batch.update(doc(db,"brs_manager_ops",t.created_by,"items",t.id),data);await batch.commit();close();toast("Операция отменена");renderBrsHistory()}catch(e){b.disabled=false;b.textContent="Отменить операцию";toast("Не удалось отменить операцию")}}}
+function openBrsTx(t,mode){const canCancel=!t.cancelled&&(profile.role==="admin"||(brsCanceller()&&mode==="mine"));$("#modal").classList.remove("hidden");$("#sheet").innerHTML=`<h2>Операция БРС</h2><div class="user-detail-grid"><div class="user-detail-field full"><span>Житель</span><b>${esc(t.student_name||'—')}</b></div><div class="user-detail-field"><span>Комната</span><b>${esc(t.student_room||'—')}</b></div><div class="user-detail-field"><span>Баллы</span><b>${Number(t.points)>0?'+':''}${Number(t.points||0)}</b></div><div class="user-detail-field full"><span>Основание</span><b>${esc(t.reason_name||'—')}</b></div>${profile.role==='admin'?`<div class="user-detail-field full"><span>Выполнил</span><b>${esc(t.created_by_name||'—')}</b></div>`:''}<div class="user-detail-field full"><span>Дата</span><b>${esc(t.created_label||t.created_date||'—')}</b></div>${t.comment?`<div class="user-detail-field full"><span>Комментарий</span><b>${esc(t.comment)}</b></div>`:''}</div>${t.cancelled?`<div class="confirm-note">Операция отменена${profile.role==="admin"&&t.cancelled_by_name?" · "+esc(t.cancelled_by_name):""}</div>`:canCancel?'<button id="cancelBrsTx" class="secondary danger" style="margin-top:14px">Отменить операцию</button>':''}<button id="closeBrsTx" class="secondary" style="margin-top:9px">Закрыть</button>`;$("#closeBrsTx").onclick=close;if($("#cancelBrsTx"))$("#cancelBrsTx").onclick=()=>cancelBrsTx(t,mode)}
+const saveBrsCancellation=(id,reason)=>httpsCallable(functions,"cancelBrsOperation")({id,reason});
+function cancelBrsTx(t,mode){if(!(profile.role==="admin"||(brsCanceller()&&mode==="mine")))return;$("#sheet").innerHTML=`<h2>Отменить операцию?</h2><p class="muted">${esc(t.reason_name||'Операция')} · ${esc(t.student_name||'')}</p><label>Причина отмены</label><textarea id="cancelBrsReason" class="input" rows="3" placeholder="Укажите причину"></textarea><div class="sheet-actions"><button id="cancelBrsNo" class="secondary">Назад</button><button id="cancelBrsYes" class="primary cancel-danger">Отменить операцию</button></div>`;$("#cancelBrsNo").onclick=()=>openBrsTx(t,mode);$("#cancelBrsYes").onclick=async()=>{const reason=$("#cancelBrsReason").value.trim();if(!reason)return toast("Укажите причину отмены");const b=$("#cancelBrsYes");b.disabled=true;b.textContent="Отменяем…";try{await saveBrsCancellation(t.id,reason);close();toast("Операция отменена");renderBrsHistory()}catch(e){b.disabled=false;b.textContent="Отменить операцию";toast("Не удалось отменить операцию")}}}
 
 let brsOperationSign=1,brsSelectedUser=null,brsOperationMode="single",brsSelectedUsers=[];
 async function loadReasons(includeInactive=false){const s=await getDocs(collection(db,"brs_reasons"));brsReasons=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>includeInactive||x.active!==false).sort((a,b)=>(a.name||"").localeCompare(b.name||"","ru"));}
-async function renderBrsOperation(){if(!brsManager())return brsPage("home");const box=$("#brsOperation");box.innerHTML='<div class="loader">Загружаем…</div>';try{await Promise.all([getBrsUsers(),loadReasons()]);box.innerHTML=`<div class="brs-mode-segment"><button id="modeSingle" class="${brsOperationMode==='single'?'active':''}">Операция</button><button id="modeMulti" class="${brsOperationMode==='multi'?'active':''}">Множественные операции</button></div><div class="glass item"><div class="brs-segment brs-sign"><button id="signPlus" class="plus ${brsOperationSign===1?'active':''}">+ Начислить</button><button id="signMinus" class="minus ${brsOperationSign===-1?'active':''}">− Списать</button></div><label>${brsOperationMode==='multi'?'Добавить жильцов':'Житель'}</label><input id="brsUserSearch" class="input" type="search" placeholder="ФИО или комната"><div id="brsUserResults" class="resident-search-results"></div>${brsOperationMode==='multi'?'<div id="brsMultiSelected" class="brs-multi-selected"></div>':''}<div id="brsOpForm"></div></div>`;$("#modeSingle").onclick=()=>{brsOperationMode='single';brsSelectedUsers=[];renderBrsOperation()};$("#modeMulti").onclick=()=>{brsOperationMode='multi';brsSelectedUser=null;renderBrsOperation()};$("#signPlus").onclick=()=>{brsOperationSign=1;renderBrsOperation()};$("#signMinus").onclick=()=>{brsOperationSign=-1;renderBrsOperation()};const drawSelected=()=>{if(brsOperationMode!=='multi')return;const el=$("#brsMultiSelected");el.innerHTML=brsSelectedUsers.length?`<div class="brs-multi-count">Выбрано жильцов: ${brsSelectedUsers.length}</div>`+brsSelectedUsers.map(u=>`<div class="brs-selected-person"><div><b>${esc(u.name)}</b><div class="meta">Комната ${esc(u.room||'—')}</div></div><button data-remove-brs="${u.id}">×</button></div>`).join(''):'<div class="meta">Пока никто не выбран</div>';$$('[data-remove-brs]').forEach(b=>b.onclick=()=>{brsSelectedUsers=brsSelectedUsers.filter(u=>u.id!==b.dataset.removeBrs);drawSelected();renderOpForm()})};const draw=()=>{const q=$("#brsUserSearch").value.trim().toLowerCase();const a=brsUsers.filter(u=>q&&brsPersonMatches(u,q)).slice(0,25);$("#brsUserResults").innerHTML=a.map(u=>`<button class="resident-result ${brsSelectedUsers.some(x=>x.id===u.id)?'selected':''}" data-brs-user="${u.id}"><b>${esc(u.name)}</b><small>Комната ${esc(u.room||'—')}</small></button>`).join("");$$('[data-brs-user]').forEach(b=>b.onclick=()=>{const u=brsUsers.find(u=>u.id===b.dataset.brsUser);if(brsOperationMode==='multi'){if(!brsSelectedUsers.some(x=>x.id===u.id))brsSelectedUsers.push(u);$("#brsUserSearch").value='';$("#brsUserResults").innerHTML='';drawSelected();renderOpForm()}else{brsSelectedUser=u;$("#brsUserSearch").value=`${u.name} · ${u.room}`;$("#brsUserResults").innerHTML="";renderOpForm()}})};$("#brsUserSearch").oninput=draw;drawSelected();renderOpForm()}catch(e){console.error(e);box.innerHTML='<div class="glass empty">Не удалось загрузить данные</div>'}}
-function renderOpForm(){const targets=brsOperationMode==='multi'?brsSelectedUsers:(brsSelectedUser?[brsSelectedUser]:[]);if(!targets.length){$("#brsOpForm").innerHTML="";return}const rs=brsReasons.filter(r=>(r.type==="credit"?1:-1)===brsOperationSign);$("#brsOpForm").innerHTML=`${brsOperationMode==='single'?`<div class="selected-resident"><b>${esc(brsSelectedUser.name)}</b><div class="meta">Комната ${esc(brsSelectedUser.room||'—')}</div></div>`:''}<label>Основание</label><select id="brsReason" class="input"><option value="">Выберите основание</option>${rs.map(r=>`<option value="${r.id}">${esc(r.name)} · ${brsOperationSign>0?'+':'−'}${Math.abs(Number(r.default_points||0))}</option>`).join("")}<option value="other">Другое</option></select><label>Баллы ${brsOperationMode==='multi'?'каждому':''}</label><input id="brsPoints" class="input" type="number" min="1" step="1" placeholder="Количество"><label>Комментарий</label><textarea id="brsComment" class="input" rows="3" placeholder="Необязательно, кроме «Другое»"></textarea><button id="brsSubmit" class="primary" style="margin-top:14px">${brsOperationSign>0?'Начислить':'Списать'}${brsOperationMode==='multi'?` ${targets.length} жильцам`:''}</button>`;$("#brsReason").onchange=()=>{const id=$("#brsReason").value,r=brsReasons.find(x=>x.id===id),inp=$("#brsPoints");if(r){inp.value=Math.abs(Number(r.default_points||0));inp.readOnly=r.allow_custom_points!==true}else{inp.value="";inp.readOnly=false}};$("#brsSubmit").onclick=submitBrsOperation}
+function brsRoomBlock(room){
+  return String(room||"").trim().match(/^([2-9]|1[0-6])\.([1-5])\.[1-4]$/)?.slice(1).join(".")||"";
+}
+function renderBrsBlockPicker(onPick){
+  const select=$("#brsBlockSelect"), button=$("#brsBlockAdd");
+  if(!select||!button)return;
+  const blocks=new Map();
+  for(const user of brsUsers){
+    const key=brsRoomBlock(user.room);
+    if(!key)continue;
+    if(!blocks.has(key))blocks.set(key,[]);
+    blocks.get(key).push(user);
+  }
+  const keys=[...blocks.keys()].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true}));
+  select.innerHTML='<option value="">Выберите блок</option>'+keys.map(key=>
+    `<option value="${key}">${key} · ${blocks.get(key).length} чел.</option>`).join("");
+  select.onchange=()=>{button.disabled=!select.value};
+  button.onclick=()=>{
+    const members=blocks.get(select.value)||[];
+    const selected=new Map(brsSelectedUsers.map(user=>[user.id,user]));
+    for(const user of members)selected.set(user.id,user);
+    if(selected.size>100)return toast("За одну операцию можно выбрать до 100 жильцов");
+    if(selected.size===brsSelectedUsers.length)return toast("Этот блок уже выбран");
+    brsSelectedUsers=[...selected.values()];
+    onPick();
+  };
+}
+async function renderBrsOperation(){if(!brsManager())return brsPage("home");const box=$("#brsOperation");box.innerHTML='<div class="loader">Загружаем…</div>';try{await Promise.all([getBrsUsers(),loadReasons()]);box.innerHTML=`<div class="brs-mode-segment"><button id="modeSingle" class="${brsOperationMode==='single'?'active':''}">Операция</button><button id="modeMulti" class="${brsOperationMode==='multi'?'active':''}">Множественные операции</button></div><div class="glass item"><div class="brs-segment brs-sign"><button id="signPlus" class="plus ${brsOperationSign===1?'active':''}">+ Начислить</button><button id="signMinus" class="minus ${brsOperationSign===-1?'active':''}">− Списать</button></div><label>${brsOperationMode==='multi'?'Добавить жильцов':'Житель'}</label><input id="brsUserSearch" class="input" type="search" placeholder="ФИО или комната"><div id="brsUserResults" class="resident-search-results"></div>${brsOperationMode==='multi'?`<div class="brs-block-picker"><label for="brsBlockSelect">Добавить целый блок</label><div class="filter-fields"><select id="brsBlockSelect" class="input"></select><button id="brsBlockAdd" class="secondary" type="button" disabled>Добавить блок</button></div></div><div id="brsMultiSelected" class="brs-multi-selected"></div>`:''}<div id="brsOpForm"></div></div>`;$("#modeSingle").onclick=()=>{brsOperationMode='single';brsSelectedUsers=[];renderBrsOperation()};$("#modeMulti").onclick=()=>{brsOperationMode='multi';brsSelectedUser=null;renderBrsOperation()};$("#signPlus").onclick=()=>{brsOperationSign=1;renderBrsOperation()};$("#signMinus").onclick=()=>{brsOperationSign=-1;renderBrsOperation()};const drawSelected=()=>{if(brsOperationMode!=='multi')return;const el=$("#brsMultiSelected");el.innerHTML=brsSelectedUsers.length?`<div class="brs-multi-count">Выбрано жильцов: ${brsSelectedUsers.length}</div>`+brsSelectedUsers.map(u=>`<div class="brs-selected-person"><div><b>${esc(u.name)}</b><div class="meta">Комната ${esc(u.room||'—')}</div></div><button data-remove-brs="${u.id}">×</button></div>`).join(''):'<div class="meta">Пока никто не выбран</div>';$$('[data-remove-brs]').forEach(b=>b.onclick=()=>{brsSelectedUsers=brsSelectedUsers.filter(u=>u.id!==b.dataset.removeBrs);drawSelected();renderOpForm()})};const draw=()=>{const q=$("#brsUserSearch").value.trim().toLowerCase();const a=brsUsers.filter(u=>q&&brsPersonMatches(u,q)).slice(0,25);$("#brsUserResults").innerHTML=a.map(u=>`<button class="resident-result ${brsSelectedUsers.some(x=>x.id===u.id)?'selected':''}" data-brs-user="${u.id}"><b>${esc(u.name)}</b><small>Комната ${esc(u.room||'—')}</small></button>`).join("");$$('[data-brs-user]').forEach(b=>b.onclick=()=>{const u=brsUsers.find(u=>u.id===b.dataset.brsUser);if(brsOperationMode==='multi'){if(!brsSelectedUsers.some(x=>x.id===u.id)){if(brsSelectedUsers.length>=100)return toast("За одну операцию можно выбрать до 100 жильцов");brsSelectedUsers.push(u)}$("#brsUserSearch").value='';$("#brsUserResults").innerHTML='';drawSelected();renderOpForm()}else{brsSelectedUser=u;$("#brsUserSearch").value=`${u.name} · ${u.room}`;$("#brsUserResults").innerHTML="";renderOpForm()}})};$("#brsUserSearch").oninput=draw;renderBrsBlockPicker(()=>{drawSelected();renderOpForm()});drawSelected();renderOpForm()}catch(e){console.error(e);box.innerHTML='<div class="glass empty">Не удалось загрузить данные</div>'}}
+function renderOpForm(){const targets=brsOperationMode==='multi'?brsSelectedUsers:(brsSelectedUser?[brsSelectedUser]:[]);if(!targets.length){$("#brsOpForm").innerHTML="";return}
+  const previousReason=$("#brsReason")?.value||"";
+  const previousPoints=$("#brsPoints")?.value||"";
+  const previousComment=$("#brsComment")?.value||"";
+  const rs=brsReasons.filter(r=>(r.type==="credit"?1:-1)===brsOperationSign);$("#brsOpForm").innerHTML=`${brsOperationMode==='single'?`<div class="selected-resident"><b>${esc(brsSelectedUser.name)}</b><div class="meta">Комната ${esc(brsSelectedUser.room||'—')}</div></div>`:''}<label>Основание</label><select id="brsReason" class="input"><option value="">Выберите основание</option>${rs.map(r=>`<option value="${r.id}">${esc(r.name)} · ${brsOperationSign>0?'+':'−'}${Math.abs(Number(r.default_points||0))}</option>`).join("")}<option value="other">Другое</option></select><label>Баллы ${brsOperationMode==='multi'?'каждому':''}</label><input id="brsPoints" class="input" type="number" min="1" step="1" placeholder="Количество"><label>Комментарий</label><textarea id="brsComment" class="input" rows="3" placeholder="Необязательно, кроме «Другое»"></textarea><button id="brsSubmit" class="primary" style="margin-top:14px">${brsOperationSign>0?'Начислить':'Списать'}${brsOperationMode==='multi'?` ${targets.length} жильцам`:''}</button>`;$("#brsReason").onchange=()=>{const id=$("#brsReason").value,r=brsReasons.find(x=>x.id===id),inp=$("#brsPoints");if(r){inp.value=Math.abs(Number(r.default_points||0));inp.readOnly=r.allow_custom_points!==true}else{inp.value="";inp.readOnly=false}};
+  if(previousReason){
+    $("#brsReason").value=previousReason;
+    $("#brsReason").onchange();
+    $("#brsPoints").value=previousPoints;
+  }
+  $("#brsComment").value=previousComment;
+  $("#brsSubmit").onclick=submitBrsOperation;
+}
 async function submitBrsOperation(){if(!brsManager())return;const targets=brsOperationMode==='multi'?brsSelectedUsers:(brsSelectedUser?[brsSelectedUser]:[]),reasonId=$("#brsReason").value,comment=$("#brsComment").value.trim(),raw=Math.abs(Number($("#brsPoints").value||0));if(targets.length>100)return toast("За одну операцию можно выбрать до 100 жильцов");if(!targets.length||!reasonId||!raw)return toast("Выберите жильца, основание и баллы");if(reasonId==="other"&&!comment)return toast("Для «Другое» нужен комментарий");const reason=brsReasons.find(x=>x.id===reasonId),reasonName=reason?.name||"Другое";if(reason&&reason.allow_custom_points!==true&&raw!==Math.abs(Number(reason.default_points||0)))return toast("Для этого основания количество баллов фиксировано");const points=brsOperationSign*raw;$("#modal").classList.remove("hidden");$("#sheet").innerHTML=`<h2>${targets.length>1?'Подтвердить множественную операцию?':'Подтвердить операцию?'}</h2><div class="selected-resident"><b>${targets.length>1?`${targets.length} жильцов`:esc(targets[0].name)}</b><div class="meta">${points>0?'+':''}${points} баллов ${targets.length>1?'каждому':''}<br>${esc(reasonName)}</div></div><div class="sheet-actions"><button id="brsNo" class="secondary">Отмена</button><button id="brsYes" class="primary">Подтвердить</button></div>`;$("#brsNo").onclick=close;$("#brsYes").onclick=async()=>{const btn=$("#brsYes");btn.disabled=true;btn.textContent="Сохраняем…";try{const now=new Date(),created_date=ymd(now),created_label=new Intl.DateTimeFormat("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(now),created_ms=Date.now(),batchId=targets.length>1?`batch_${me.uid}_${created_ms}`:null,batch=writeBatch(db);for(const u of targets){const ref=doc(collection(db,"brs_transactions"));const pub={student_uid:u.id,student_name:u.name||"",student_room:u.room||"",points,reason_id:reasonId,reason_name:reasonName,comment,created_date,created_label,created_ms,cancelled:false,created_at:serverTimestamp(),...(batchId?{batch_id:batchId}: {})};const audit={...pub,created_by:me.uid,created_by_name:profile.name||"",created_by_role:profile.role};batch.set(ref,pub);batch.set(doc(db,"brs_audit",ref.id),audit);batch.set(doc(db,"brs_manager_ops",me.uid,"items",ref.id),pub);batch.set(doc(db,"brs_view",ref.id),brsViewData(pub))}await batch.commit();close();toast(targets.length>1?`Операции сохранены: ${targets.length}`:"Операция сохранена");brsSelectedUser=null;brsSelectedUsers=[];brsPage("home")}catch(e){console.error('BRS operation failed:',e);btn.disabled=false;btn.textContent="Подтвердить";const code=String(e?.code||"unknown").slice(0,100),message=String(e?.message||e||"Описание отсутствует").slice(0,600);let access="не удалось проверить";try{const own=await getDoc(doc(db,"users",me.uid)),data=own.data();access=!own.exists()?"профиль не найден":data?.role==="admin"?"администратор":data?.role==="student_council"?(data?.brs_manage===true?"студсовет, начисление включено":"студсовет, начисление выключено"):"роль не даёт права начисления"}catch(checkError){console.warn('BRS access diagnostic failed:',checkError)}$("#brsSaveError")?.remove();$("#sheet .sheet-actions")?.insertAdjacentHTML("beforebegin",`<div id="brsSaveError" class="brs-save-error" role="alert"><b>Не удалось сохранить операцию</b><div>Код: ${esc(code)}</div><code>${esc(message)}</code><div class="meta">Доступ по данным сервера: ${esc(access)}</div><div class="meta">Пакет: ${targets.length*4} записей. Пакет записывается целиком или не записывается. При сетевой ошибке перед повтором проверьте историю; Firestore может не указать, какая запись отклонена.</div></div>`)}}}
 async function renderBrsManage(){if(profile.role!=="admin")return brsPage("home");const box=$("#brsManage");box.innerHTML='<div class="loader">Загружаем…</div>';try{await loadReasons(true);box.innerHTML=`<div class="glass item"><div class="row"><div><div class="item-title">Основания</div><div class="meta">Нажмите на основание, чтобы изменить его</div></div><button id="addReason" class="small">+ Добавить</button></div><div id="reasonList" class="brs-list" style="margin-top:12px">${brsReasons.length?brsReasons.map(r=>`<div class="brs-reason-row" data-edit-reason="${r.id}"><div><b>${esc(r.name)}</b><div class="meta">${r.type==='credit'?'+':'−'}${Math.abs(Number(r.default_points||0))} · ${r.active===false?'выключено':'активно'} · ${r.allow_custom_points===true?'баллы можно менять':'баллы фиксированы'}</div></div><span>›</span></div>`).join(''):'<div class="empty">Оснований пока нет</div>'}</div></div>`;$("#addReason").onclick=()=>reasonDialog();$$('[data-edit-reason]').forEach(x=>x.onclick=()=>reasonDialog(brsReasons.find(r=>r.id===x.dataset.editReason)))}catch(e){box.innerHTML='<div class="glass empty">Не удалось загрузить управление</div>'}}
 function reasonDialog(r=null){const editing=!!r;$("#modal").classList.remove("hidden");$("#sheet").innerHTML=`<h2>${editing?'Изменить основание':'Новое основание'}</h2><label>Название</label><input id="reasonName" class="input" value="${esc(r?.name||'')}"><label>Тип</label><select id="reasonType" class="input"><option value="credit" ${r?.type==='credit'?'selected':''}>Начисление</option><option value="debit" ${r?.type==='debit'?'selected':''}>Списание</option></select><label>Баллы по умолчанию</label><input id="reasonPoints" class="input" type="number" min="1" step="1" value="${r?Math.abs(Number(r.default_points||0)):''}"><label>Категория</label><input id="reasonCategory" class="input" placeholder="Например, порядок" value="${esc(r?.category||'')}"><div class="brs-permission-box"><div class="brs-switch-row"><div><b>Разрешить изменять количество баллов</b><div class="meta">Управляющий сможет изменить стандартное значение при операции</div></div><label class="ios-switch"><input id="reasonCustom" type="checkbox" ${r?.allow_custom_points===true?'checked':''}><span></span></label></div><div class="brs-switch-row"><div><b>Основание активно</b><div class="meta">Выключенное основание не показывается при новых операциях</div></div><label class="ios-switch"><input id="reasonActive" type="checkbox" ${r?.active===false?'':'checked'}><span></span></label></div></div><div class="sheet-actions"><button id="reasonCancel" class="secondary">Без изменений</button><button id="reasonSave" class="primary">${editing?'Подтвердить изменения':'Сохранить'}</button></div>`;$("#reasonCancel").onclick=close;$("#reasonSave").onclick=async()=>{const name=$("#reasonName").value.trim(),pts=Math.abs(Number($("#reasonPoints").value||0));if(!name||!pts)return toast("Заполните название и баллы");const btn=$("#reasonSave");btn.disabled=true;btn.textContent=editing?'Подтверждаем…':'Сохраняем…';try{const data={name,type:$("#reasonType").value,default_points:pts,category:$("#reasonCategory").value.trim(),allow_custom_points:$("#reasonCustom").checked,active:$("#reasonActive").checked,updated_at:serverTimestamp()};if(editing)await updateDoc(doc(db,"brs_reasons",r.id),data);else{const ref=doc(collection(db,"brs_reasons"));await setDoc(ref,{...data,created_at:serverTimestamp()})}close();toast(editing?"Изменения сохранены":"Основание добавлено");renderBrsManage()}catch(e){btn.disabled=false;btn.textContent=editing?'Подтвердить изменения':'Сохранить';toast("Не удалось сохранить основание")}}}
