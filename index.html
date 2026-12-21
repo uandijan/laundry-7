@@ -3086,7 +3086,7 @@ $$('[data-admin]').forEach(x=>x.onclick=()=>{
   $$('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===n));
   if(n==='my')loadMy();
   if(n==='admin'&&canViewStudents())adminUsers();
-}$('.nav').forEach(x=>x.onclick=()=>page(x.dataset.page));
+}$$('.nav').forEach(x=>x.onclick=()=>page(x.dataset.page));
 let stopRoleUpdates;
 onAuthStateChanged(auth,async u=>{
   stopRoleUpdates?.();
