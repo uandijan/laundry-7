@@ -2402,6 +2402,10 @@ body{background:transparent!important}
 #adminCouncilFilter:focus-visible,.floor-verification-alert:focus-visible{
   outline:2px solid #3e78b9;outline-offset:2px
 }
+#adminUsers .admin-user{align-items:center!important}
+#adminUsers .admin-user-actions{align-self:center;justify-content:center}
+#adminUsers .user-card-role{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin-top:8px}
+#adminUsers .user-card-role .meta{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
 .top-account-actions{display:flex;align-items:center;gap:6px;min-width:0}
 .floor-verification-alert{
   flex:0 0 40px;width:40px;height:40px;padding:0;display:grid;place-items:center;
@@ -3011,13 +3015,14 @@ function renderAdminUsers(){
       <div class="glass item admin-user user-card-clickable" data-user-card="${u.id}">
         <div class="user-card-main">
           <span class="verification-badge ${u.account_verified===true?"is-verified":"is-unverified"}">${u.account_verified===true?"Подтверждён":"Не подтверждён"}</span>
-          <div class="item-title">${esc(u.name||"Без имени")}${u.id!==me.uid&&u.resident_badge?` <span class="resident-badge-inline">${esc(u.resident_badge)}</span>`:""}</div>
-          <div class="meta">
-            Комната ${esc(u.room||"—")} · Группа ${esc(u.group||"—")}${u.role==="student_council"?"<br>"+esc(councilLabel(u)):""}${hasAdminAccess()?"<br>"+esc(u.phone||"—")+(u.email?" · "+esc(u.email):""):""}
+          <div class="item-title">${esc(u.name||"Без имени")}</div>
+          <div class="user-card-role">
+            <span class="user-role-badge role-${esc(u.role||"resident")}">${esc(role(u.role))}</span>
+            ${u.role==="student_council"?`<span class="meta">${esc(u.council_position?councilLabel(u):"Без назначения")}</span>`:""}
           </div>
         </div>
         ${!hasAdminAccess()||u.id===me.uid||(isCouncilChair()&&u.role==="admin")
-          ? `<span class="user-role-badge role-${esc(u.role||"resident")}">${role(u.role)}</span>`
+          ? ""
           : `<div class="admin-user-actions">
               <button class="small" type="button" data-council-assignment="${esc(u.id)}">Назначение</button>
               <button class="delete-user-btn" data-delete-user="${u.id}" type="button">Удалить</button>
