@@ -2399,7 +2399,7 @@ body{background:transparent!important}
 <div id="globalBg" aria-hidden="true"></div><div id="authBoot"><div class="auth-spinner"></div></div><div id="pullRefresh" aria-hidden="true"><div class="pr-spinner"></div></div>
 <div id="toast" class="toast hidden"></div>
 <section id="authView" class="auth"><div class="auth-wrap"><div class="brand">CAMPUS KGMU</div><div class="hero">Общежитие №7</div><p class="muted">Единый портал общежития</p><div class="glass card"><div class="tabs"><button id="loginTab" class="tab active">Вход</button><button id="registerTab" class="tab">Регистрация</button></div><form id="loginForm"><label>Почта</label><input id="loginEmail" class="input" type="email" required><label>Пароль</label><input id="loginPassword" class="input" type="password" required><div style="height:14px"></div><button class="primary">Войти</button><div class="divider">или</div><button id="google1" class="secondary" type="button">Продолжить с Google</button><p style="text-align:center"><a id="reset" href="#" style="color:#82c5ff">Забыли пароль?</a></p></form><form id="registerForm" class="hidden"><label>ФИО</label><input id="regName" class="input" required><label>Комната</label><input id="regRoom" class="input" placeholder="Например, 2.3.1" type="text" inputmode="text" autocomplete="off" required><label>Группа</label><input id="regGroup" class="input" placeholder="1616 или 1616А" inputmode="text" autocomplete="off" required><div class="profile-hint">Четыре цифры подряд без разделителей; одна буква в конце необязательна.</div><label>Телефон</label><input id="regPhone" class="input" type="tel" placeholder="+7 900 123-45-67" required><label>Почта</label><input id="regEmail" class="input" type="email" required><label>Пароль</label><input id="regPassword" class="input" type="password" minlength="6" required><div style="height:14px"></div><button class="primary">Зарегистрироваться</button><div class="divider">или</div><button id="google2" class="secondary" type="button">Продолжить с Google</button></form></div></div></section>
-<section id="appView" class="hidden"><header class="topbar"><div class="top-inner"><button id="moduleBrand" class="mini-brand module-brand" type="button"><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.08"><span style="font-size:12px;font-weight:900;letter-spacing:.04em">CAMPUS KGMU</span><span style="font-size:10px;font-weight:700;opacity:.68">Общежитие №7 · <span id="moduleName">Стирка</span></span></span><span class="module-chevron">⌄</span></button><div id="moduleMenu" class="glass module-menu hidden"><button data-module="laundry"><span>🧺 Стирка</span><b id="laundryCheck">✓</b></button><button id="brsModuleOption" data-module="brs" class="hidden"><span>📊 БРС</span><b id="brsCheck"></b></button></div><button id="accountChip" class="user-chip" type="button"><div id="avatar" class="avatar">U</div><div><div id="topName" style="font-size:12px;font-weight:800">Пользователь</div><div id="topRole" style="font-size:11px;color:var(--muted)">Профиль</div></div></button><div id="accountMenu" class="glass account-menu hidden"><button id="accountProfile" type="button">👤 Профиль</button><button id="accountUsers" class="hidden" type="button">👥 База жильцов</button><button id="accountBrsRating" class="hidden" type="button">🏆 Рейтинг БРС</button></div></div></header><main class="app"><section id="schedulePage"><div class="welcome"><h1 id="hello">Добрый день!</h1><p>Выберите удобное время для стирки</p><div id="nextBookingSummary" class="next-booking-summary hidden"></div></div><div id="dates" class="dates"></div><div class="glass schedule-card"><div class="multi-tools"><button id="multiToggle" class="multi-toggle" type="button">Выбрать несколько</button><span id="multiNote" class="multi-note hidden">Выбрано: <b id="multiCount">0</b></span><button id="multiConfirm" class="multi-confirm hidden" type="button" disabled>Забронировать</button></div><div id="scheduleGrid" class="grid-wrap"><div class="loader">Загружаем расписание…</div></div><div class="legend"><span><i class="dot" style="background:var(--green)"></i>Свободно</span><span><i class="dot" style="background:var(--blue)"></i>Моя запись</span><span><i class="dot" style="background:var(--red)"></i>Занято</span><span><i class="dot" style="background:var(--gray)"></i>Недоступно</span></div></div></section><section id="myPage" class="hidden"><div class="title">Мои записи</div><div id="myBookings"></div></section><section id="profilePage" class="hidden"><div class="title">Профиль</div><div class="glass item"><div class="profile-head"><div class="profile-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></div><div><div id="profileName" class="profile-name"></div><div id="profileMeta" class="meta"></div><div id="profileRole" class="meta"></div></div></div></div><div class="glass item"><div class="menu"><span>Имя</span><b id="pName"></b></div><div class="menu"><span>Комната</span><b id="pRoom"></b></div><div class="menu"><span>Группа</span><b id="pGroup"></b></div><div class="menu"><span>Телефон</span><b id="pPhone"></b></div><div class="menu"><span>Почта</span><b id="pEmail"></b></div></div><button id="editProfile" class="secondary">Изменить данные</button><div style="height:9px"></div><button id="logout" class="secondary danger">Выйти</button></section><section id="adminPage" class="hidden"><div class="title">База жильцов</div><div class="admin-tabs"><button class="pill active" data-admin="users">Пользователи</button><button class="pill" data-admin="history">История</button></div><div id="adminUserTools"><div class="admin-stats"><button class="glass stat-card is-active" data-user-role="all" type="button" aria-pressed="true"><span>Всего</span><b id="statTotal">0</b></button><button class="glass stat-card" data-user-role="resident" type="button" aria-pressed="false"><span>Жителей</span><b id="statResidents">0</b></button><button class="glass stat-card" data-user-role="student_council" type="button" aria-pressed="false"><span>Студсовет</span><b id="statCouncil">0</b></button></div><div class="database-search-row"><div class="glass admin-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="adminUserSearch" type="search" placeholder="Поиск по имени, комнате, телефону или почте" autocomplete="off"><button id="clearAdminSearch" class="search-clear hidden" type="button" aria-label="Очистить поиск">×</button></div><button id="adminFilterButton" class="database-filter-button" type="button" aria-label="Фильтр жильцов">Фильтр</button><button id="adminFilterReset" class="database-filter-reset hidden" type="button" aria-label="Сбросить фильтр">×</button></div></div><div id="adminUsers"></div><div id="adminHistory" class="hidden"></div></section><section id="brsRatingPage" class="hidden">
+<section id="appView" class="hidden"><header class="topbar"><div class="top-inner"><button id="moduleBrand" class="mini-brand module-brand" type="button"><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.08"><span style="font-size:12px;font-weight:900;letter-spacing:.04em">CAMPUS KGMU</span><span style="font-size:10px;font-weight:700;opacity:.68">Общежитие №7 · <span id="moduleName">Стирка</span></span></span><span class="module-chevron">⌄</span></button><div id="moduleMenu" class="glass module-menu hidden"><button data-module="laundry"><span>🧺 Стирка</span><b id="laundryCheck">✓</b></button><button id="brsModuleOption" data-module="brs" class="hidden"><span>📊 БРС</span><b id="brsCheck"></b></button></div><button id="accountChip" class="user-chip" type="button"><div id="avatar" class="avatar">U</div><div><div id="topName" style="font-size:12px;font-weight:800">Пользователь</div><div id="topRole" style="font-size:11px;color:var(--muted)">Профиль</div></div></button><div id="accountMenu" class="glass account-menu hidden"><button id="accountProfile" type="button">👤 Профиль</button><button id="accountUsers" class="hidden" type="button">👥 База жильцов</button><button id="accountCouncilTeam" class="hidden" type="button">Мой сектор</button><button id="accountBrsRating" class="hidden" type="button">🏆 Рейтинг БРС</button></div></div></header><main class="app"><section id="schedulePage"><div class="welcome"><h1 id="hello">Добрый день!</h1><p>Выберите удобное время для стирки</p><div id="nextBookingSummary" class="next-booking-summary hidden"></div></div><div id="dates" class="dates"></div><div class="glass schedule-card"><div class="multi-tools"><button id="multiToggle" class="multi-toggle" type="button">Выбрать несколько</button><span id="multiNote" class="multi-note hidden">Выбрано: <b id="multiCount">0</b></span><button id="multiConfirm" class="multi-confirm hidden" type="button" disabled>Забронировать</button></div><div id="scheduleGrid" class="grid-wrap"><div class="loader">Загружаем расписание…</div></div><div class="legend"><span><i class="dot" style="background:var(--green)"></i>Свободно</span><span><i class="dot" style="background:var(--blue)"></i>Моя запись</span><span><i class="dot" style="background:var(--red)"></i>Занято</span><span><i class="dot" style="background:var(--gray)"></i>Недоступно</span></div></div></section><section id="myPage" class="hidden"><div class="title">Мои записи</div><div id="myBookings"></div></section><section id="profilePage" class="hidden"><div class="title">Профиль</div><div class="glass item"><div class="profile-head"><div class="profile-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></div><div><div id="profileName" class="profile-name"></div><div id="profileMeta" class="meta"></div><div id="profileRole" class="meta"></div></div></div></div><div class="glass item"><div class="menu"><span>Имя</span><b id="pName"></b></div><div class="menu"><span>Комната</span><b id="pRoom"></b></div><div class="menu"><span>Группа</span><b id="pGroup"></b></div><div class="menu"><span>Телефон</span><b id="pPhone"></b></div><div class="menu"><span>Почта</span><b id="pEmail"></b></div></div><button id="editProfile" class="secondary">Изменить данные</button><div style="height:9px"></div><button id="logout" class="secondary danger">Выйти</button></section><section id="adminPage" class="hidden"><div class="title">База жильцов</div><div class="admin-tabs"><button class="pill active" data-admin="users">Пользователи</button><button class="pill" data-admin="history">История</button></div><div id="adminUserTools"><div class="admin-stats"><button class="glass stat-card is-active" data-user-role="all" type="button" aria-pressed="true"><span>Всего</span><b id="statTotal">0</b></button><button class="glass stat-card" data-user-role="resident" type="button" aria-pressed="false"><span>Жителей</span><b id="statResidents">0</b></button><button class="glass stat-card" data-user-role="student_council" type="button" aria-pressed="false"><span>Студсовет</span><b id="statCouncil">0</b></button></div><div class="database-search-row"><div class="glass admin-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="adminUserSearch" type="search" placeholder="Поиск по имени, комнате, телефону или почте" autocomplete="off"><button id="clearAdminSearch" class="search-clear hidden" type="button" aria-label="Очистить поиск">×</button></div><button id="adminFilterButton" class="database-filter-button" type="button" aria-label="Фильтр жильцов">Фильтр</button><button id="adminFilterReset" class="database-filter-reset hidden" type="button" aria-label="Сбросить фильтр">×</button></div></div><div id="adminCouncilTools" class="hidden" style="margin:0 0 12px"><label for="adminCouncilFilter">Состав студсовета</label><select class="input" id="adminCouncilFilter"></select></div><div id="adminUsers"></div><div id="adminHistory" class="hidden"></div></section><section id="brsRatingPage" class="hidden">
 <div class="brs-rating-heading"><div class="title">Рейтинг БРС</div><button id="exportBrsRatingExcel" class="brs-excel-export" type="button">Экспорт</button></div>
 <div class="database-search-row"><div class="glass brs-rating-search">
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
@@ -2464,10 +2464,10 @@ function profileUpdateModal(){
 }
 function authTab(login){$("#loginForm").classList.toggle("hidden",!login);$("#registerForm").classList.toggle("hidden",login);$("#loginTab").classList.toggle("active",login);$("#registerTab").classList.toggle("active",!login)}$("#loginTab").onclick=()=>authTab(true);$("#registerTab").onclick=()=>authTab(false);$("#loginForm").onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("#loginEmail").value.trim(),$("#loginPassword").value)}catch(e){toast("Не удалось войти")}};$("#registerForm").onsubmit=async e=>{e.preventDefault();const name=$("#regName").value.trim(),room=$("#regRoom").value.trim(),group=normalizeGroup($("#regGroup").value),phone=$("#regPhone").value.trim();if(!group)return toast("Укажите группу");if(!name||!room||!phone)return toast("Заполни все поля");if(!validRoom(room))return toast(roomError(room));try{const c=await createUserWithEmailAndPassword(auth,$("#regEmail").value.trim(),$("#regPassword").value);const batch=writeBatch(db);batch.set(doc(db,"users",c.user.uid),{name,room,group,phone,email:c.user.email,account_verified:false,role:"resident",profile_version:3,created_at:serverTimestamp(),updated_at:serverTimestamp()});batch.set(doc(db,"brs_profiles",c.user.uid),{name,room,account_verified:false});await batch.commit()}catch(e){toast("Регистрация не удалась")}};async function google(){try{const c=await signInWithPopup(auth,provider),s=await getDoc(doc(db,"users",c.user.uid));if(!s.exists())setup(c.user)}catch(e){console.error("Google sign-in failed:",e);toast(`Google-вход не удался (${e.code||"сеть"}). Попробуйте ещё раз.`)}}$("#google1").onclick=google;$("#google2").onclick=google;$("#reset").onclick=async e=>{e.preventDefault();const x=$("#loginEmail").value.trim();if(!x)return toast("Сначала введи почту");try{await sendPasswordResetEmail(auth,x);toast("Письмо отправлено") }catch(e){toast("Не удалось отправить письмо")}};$("#logout").onclick=()=>signOut(auth);
 function close(){$("#modal").classList.add("hidden");$("#modal").classList.remove("user-detail-mode","confirm-cancel-mode","rating-history-mode","origin-open");$("#sheet").style.visibility="";$("#sheet").getAnimations().forEach(animation=>animation.cancel());$("#sheet").innerHTML=""}$("#modal").onclick=e=>{if(e.target.id==="modal"&&!$("#modal").classList.contains("required-profile-mode"))close()};function setup(u){$("#modal").classList.remove("hidden");$("#modal").classList.add("required-profile-mode");$("#sheet").innerHTML=`<h2>Заполни профиль</h2><p class="muted">Это нужно перед первым бронированием.</p><label>Полное ФИО</label><input id="sName" class="input" value="${esc(u.displayName||"")}"><div class="profile-hint">Укажите полное имя так, как оно указано в документах.</div><label>Комната</label><input id="sRoom" class="input" placeholder="3.3.1" type="text" inputmode="text" autocomplete="off"><div class="profile-hint">Формат: этаж.блок.комната. Например, 3.3.2.</div><label>Группа</label><input id="sGroup" class="input" placeholder="1616 или 1616А" required><div class="profile-hint">Четыре цифры подряд без разделителей; одна буква в конце необязательна.</div><label>Телефон</label><input id="sPhone" class="input"><button id="sSave" class="primary" style="margin-top:14px">Сохранить</button>`;$("#sSave").onclick=async()=>{const name=$("#sName").value.trim(),room=$("#sRoom").value.trim(),group=normalizeGroup($("#sGroup").value),phone=$("#sPhone").value.trim();if(!group)return toast("Укажите группу");if(!name||!room||!phone)return toast("Заполни все поля");if(!validRoom(room))return toast(roomError(room));const batch=writeBatch(db);batch.set(doc(db,"users",u.uid),{name,room,group,phone,email:u.email||"",account_verified:false,role:"resident",profile_version:3,created_at:serverTimestamp(),updated_at:serverTimestamp()});batch.set(doc(db,"brs_profiles",u.uid),{name,room,account_verified:false});await batch.commit();$("#modal").classList.remove("required-profile-mode");close();await loadProfile(u)}}
-async function loadProfile(u){const deleted=await getDoc(doc(db,"deleted_users",u.uid));if(deleted.exists()){toast("Этот аккаунт удалён");await signOut(auth);return false}const s=await getDoc(doc(db,"users",u.uid));if(!s.exists()){setup(u);return false}profile={id:s.id,...s.data()};me=u;renderProfile();refreshNextBooking();if(needsProfileUpdate(profile))setTimeout(profileUpdateModal,0);return true}function renderProfile(){document.body.classList.toggle("is-admin",profile.role==="admin");const n=profile.name||"Пользователь",f=n.split(" ")[0]||n;$("#topName").textContent=f;$("#topRole").textContent="Профиль";$("#avatar").textContent=(n[0]||"U").toUpperCase();$("#hello").textContent=`Добрый день, ${f}!`;$("#profileName").textContent=n;$("#profileMeta").textContent=`Комната ${profile.room} · Группа ${profile.group||"—"}`;$("#profileRole").textContent=role(profile.role);$("#pName").textContent=n;$("#pRoom").textContent=profile.room;$("#pGroup").textContent=profile.group||"—";$("#pPhone").textContent=profile.phone;$("#pEmail").textContent=profile.email||me.email||"";const isAdmin=profile.role==="admin";const canStudents=canViewStudents(),canBrs=canViewBrsBase();
+async function loadProfile(u){const deleted=await getDoc(doc(db,"deleted_users",u.uid));if(deleted.exists()){toast("Этот аккаунт удалён");await signOut(auth);return false}const s=await getDoc(doc(db,"users",u.uid));if(!s.exists()){setup(u);return false}profile={id:s.id,...s.data()};me=u;renderProfile();refreshNextBooking();if(needsProfileUpdate(profile))setTimeout(profileUpdateModal,0);return true}function renderProfile(){document.body.classList.toggle("is-admin",profile.role==="admin");const n=profile.name||"Пользователь",f=n.split(" ")[0]||n;$("#topName").textContent=f;$("#topRole").textContent="Профиль";$("#avatar").textContent=(n[0]||"U").toUpperCase();$("#hello").textContent=`Добрый день, ${f}!`;$("#profileName").textContent=n;$("#profileMeta").textContent=`Комната ${profile.room} · Группа ${profile.group||"—"}`;$("#profileRole").textContent=councilLabel(profile);$("#pName").textContent=n;$("#pRoom").textContent=profile.room;$("#pGroup").textContent=profile.group||"—";$("#pPhone").textContent=profile.phone;$("#pEmail").textContent=profile.email||me.email||"";const isAdmin=profile.role==="admin";const canStudents=canViewStudents(),canBrs=canViewBrsBase();
 $("#adminNav").classList.add("hidden");
 $("#adminNav").disabled=true;
-$("#accountUsers").classList.toggle("hidden",!canStudents);$("#accountBrsRating").classList.toggle("hidden",!canBrs);
+$("#accountCouncilTeam").classList.toggle("hidden",!leadsSector());$("#accountUsers").classList.toggle("hidden",!canStudents);$("#accountBrsRating").classList.toggle("hidden",!canBrs);
 $("#bottom").style.gridTemplateColumns="repeat(3,minmax(0,1fr))";
 if(!canStudents && !$("#adminPage").classList.contains("hidden")) page("schedule");
 }
@@ -2676,7 +2676,7 @@ let adminUsersCache=[];
 let adminUsersPage=0;
 const adminUsersPageSize=40;
 let adminRoleFilter="all";
-const adminListFilter={status:"all",floor:"all"};
+const adminListFilter={status:"all",floor:"all",council:"all"};
 const brsListFilter={status:"all",floor:"all"};
 function roomFloor(room){const match=String(room||"").trim().match(/^(\d{1,2})\./);return match?match[1]:""}
 function openDatabaseFilter(kind){
@@ -2687,14 +2687,21 @@ function openDatabaseFilter(kind){
   const users=isBrs?adminBrsRatingRows:adminUsersCache;
   const floors=[...new Set(users.map(u=>roomFloor(u.room)).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
   $("#modal").classList.remove("hidden");
-  $("#sheet").innerHTML=`<div class="database-filter-sheet"><h2>Фильтр ${isBrs?"рейтинга БРС":"жильцов"}</h2><div class="filter-fields"><div><label for="filterStatus">Аккаунт</label><select id="filterStatus"><option value="all">Все аккаунты</option><option value="verified" ${state.status==="verified"?"selected":""}>Подтверждённые</option><option value="unverified" ${state.status==="unverified"?"selected":""}>Не подтверждённые</option></select></div><div><label for="filterFloor">Этаж</label><select id="filterFloor"><option value="all">Все этажи</option>${floors.map(f=>`<option value="${esc(f)}" ${state.floor===f?"selected":""}>${esc(f)} этаж</option>`).join("")}</select></div></div><div class="sheet-actions"><button id="filterCancel" class="secondary" type="button">Отмена</button><button id="filterApply" class="primary" type="button">Применить</button></div></div>`;
+  $("#sheet").innerHTML=`<div class="database-filter-sheet"><h2>Фильтр ${isBrs?"рейтинга БРС":"жильцов"}</h2><div class="filter-fields"><div><label for="filterStatus">Аккаунт</label><select id="filterStatus"><option value="all">Все аккаунты</option><option value="verified" ${state.status==="verified"?"selected":""}>Подтверждённые</option><option value="unverified" ${state.status==="unverified"?"selected":""}>Не подтверждённые</option></select></div><div><label for="filterFloor">Этаж</label><select id="filterFloor"><option value="all">Все этажи</option>${floors.map(f=>`<option value="${esc(f)}" ${state.floor===f?"selected":""}>${esc(f)} этаж</option>`).join("")}</select></div>${isBrs?"":`<div><label for="filterUserRole">Состав</label><select id="filterUserRole"><option value="all">Все</option><option value="resident">Жители</option><option value="student_council">Студсовет</option></select></div><div id="filterCouncilField"><label for="filterCouncil">Сектор или должность</label><select id="filterCouncil">${councilFilterOptions(state.council)}</select></div>`}</div><div class="sheet-actions"><button id="filterCancel" class="secondary" type="button">Отмена</button><button id="filterApply" class="primary" type="button">Применить</button></div></div>`;
   animateSheetFrom(source);
+  if(!isBrs){
+    const select=$("#filterUserRole");
+    select.value=adminRoleFilter;
+    const sync=()=>$("#filterCouncilField").classList.toggle("hidden",select.value!=="student_council");
+    select.onchange=sync;
+    sync();
+  }
   $("#filterCancel").onclick=close;
-  $("#filterApply").onclick=()=>{state.status=$("#filterStatus").value;state.floor=$("#filterFloor").value;close();if(isBrs){brsRatingPage=0;renderAdminBrsRating()}else{adminUsersPage=0;renderAdminUsers()}};
+  $("#filterApply").onclick=()=>{state.status=$("#filterStatus").value;state.floor=$("#filterFloor").value;if(!isBrs){adminRoleFilter=$("#filterUserRole").value;state.council=adminRoleFilter==="student_council"?$("#filterCouncil").value:"all"}close();if(isBrs){brsRatingPage=0;renderAdminBrsRating()}else{adminUsersPage=0;renderAdminUsers()}};
 }
 function updateDatabaseFilterButton(kind){
   const isBrs=kind==="brs",state=isBrs?brsListFilter:adminListFilter;
-  const active=state.status!=="all"||state.floor!=="all";
+  const active=state.status!=="all"||state.floor!=="all"||(!isBrs&&adminRoleFilter==="student_council"&&state.council!=="all");
   const button=$(isBrs?"#brsRatingFilterButton":"#adminFilterButton");
   button.classList.toggle("is-active",active);
   button.setAttribute("aria-pressed",String(active));
@@ -2702,6 +2709,132 @@ function updateDatabaseFilterButton(kind){
 }
 const canViewStudents=()=>profile?.role==="admin"||(profile?.role==="student_council"&&profile?.view_students===true);
 const canViewBrsBase=()=>profile?.role==="admin"||(profile?.role==="student_council"&&profile?.view_brs===true);
+
+
+const councilSectorNames = {
+  culture: "Культмасс", info: "Информсектор", ssb: "SSB",
+  sport: "Спортсектор", sanitary: "Сангиг", international: "Иностранный сектор"
+};
+function councilLabel(user) {
+  if(user?.role!=="student_council")return role(user?.role);
+  const position=user.council_position;
+  if(position==="floor_steward")return "Староста · этажи "+(user.council_floors||[]).join(", ");
+  const sector=councilSectorNames[user.council_sector];
+  return sector?(position==="head"?"Глава · ":"Участник · ")+sector:"Студсовет · без назначения";
+}
+const leadsSector=()=>profile?.role==="student_council"&&profile.council_position==="head"&&
+  Object.hasOwn(councilSectorNames,profile.council_sector);
+const changeCouncil=(data)=>httpsCallable(functions,"setCouncilAssignment")(data);
+function councilFilterOptions(selected) {
+  const values=[
+    ["all","Весь студсовет"],...Object.entries(councilSectorNames),
+    ["head","Главы секторов"],["floor_steward","Старосты этажей"],
+    ["member","Обычные участники"],["unassigned","Без назначения"]
+  ];
+  return values.map(([key,label])=>`<option value="${key}" ${key===selected?"selected":""}>${label}</option>`).join("");
+}
+function councilMatches(user,key) {
+  if(key==="all")return true;
+  if(user.role!=="student_council")return false;
+  if(key==="unassigned")return !user.council_position;
+  return user.council_position===key||user.council_sector===key;
+}
+function openCouncilAssignment(user,source) {
+  if(profile?.role!=="admin"||!user||user.role==="admin")return;
+  const current=user.role==="resident"?"resident":user.council_position||"unassigned";
+  const positions=[
+    ["resident","Житель"],["unassigned","Студсовет без назначения"],
+    ["member","Участник сектора"],["head","Глава сектора"],["floor_steward","Староста этажей"]
+  ];
+  $("#modal").classList.remove("hidden");
+  $("#sheet").innerHTML=`<h2>Назначение</h2><p class="muted">${esc(user.name)}</p>
+    <label for="councilPosition">Роль</label><select class="input" id="councilPosition">
+    ${positions.map(([value,label])=>`<option value="${value}" ${current===value?"selected":""}>${label}</option>`).join("")}</select>
+    <div id="councilSectorField"><label for="councilSector">Сектор</label><select class="input" id="councilSector">
+    <option value="">Выберите сектор</option>${Object.entries(councilSectorNames).map(([key,label])=>
+    `<option value="${key}" ${user.council_sector===key?"selected":""}>${label}</option>`).join("")}</select></div>
+    <div id="councilFloorsField"><label for="councilFloors">Этажи</label>
+    <input class="input" id="councilFloors" placeholder="Например, 2, 3, 4" value="${esc((user.council_floors||[]).join(", "))}"></div>
+    <div class="sheet-actions"><button class="secondary" id="councilCancel">Отмена</button>
+    <button class="primary" id="councilSave">Сохранить</button></div><p class="meta" id="councilError" role="status"></p>`;
+  const position=$("#councilPosition");
+  const needsSector=()=>["member","head"].includes(position.value);
+  const sync=()=>{
+    $("#councilSectorField").classList.toggle("hidden",!needsSector());
+    $("#councilFloorsField").classList.toggle("hidden",position.value!=="floor_steward");
+  };
+  position.onchange=sync;
+  sync();
+  animateSheetFrom(source);
+  $("#councilCancel").onclick=close;
+  $("#councilSave").onclick=async event=>{
+    const button=event.currentTarget, error=$("#councilError");
+    const role=position.value;
+    const sector=needsSector()?$("#councilSector").value:null;
+    const rawFloors=$("#councilFloors").value.trim();
+    const floors=role==="floor_steward"&&rawFloors?rawFloors.split(/[,\s]+/).map(Number):[];
+    if(needsSector()&&!sector){error.textContent="Выберите сектор";return}
+    if(role==="floor_steward"&&(!floors.length||floors.some(f=>!Number.isInteger(f)||f<2||f>16))){
+      error.textContent="Укажите этажи от 2 до 16 через запятую";return;
+    }
+    button.disabled=true;
+    try{
+      await changeCouncil({targetUid:user.id,position:role,sector,floors});
+      if(button.isConnected)close();
+      await adminUsers();
+      toast("Назначение сохранено");
+    }catch(e){if(error.isConnected)error.textContent=e.message||"Не удалось сохранить назначение"}
+    finally{button.disabled=false}
+  };
+}
+async function openCouncilTeam(source) {
+  if(!leadsSector())return;
+  const sector=profile.council_sector;
+  const getTeam=httpsCallable(functions,"getCouncilTeam");
+  $("#modal").classList.remove("hidden");
+  $("#sheet").innerHTML=`<h2>${councilSectorNames[sector]}</h2><div id="councilTeamList"></div>
+    <label for="councilFindRoom">Добавить по номеру комнаты</label>
+    <div class="sheet-actions"><input class="input" id="councilFindRoom" placeholder="14.2.1">
+    <button id="councilFind" class="secondary">Найти</button></div>
+    <div id="councilCandidates"></div><p class="meta" id="councilTeamStatus" role="status"></p>
+    <button id="councilTeamClose" class="secondary">Закрыть</button>`;
+  animateSheetFrom(source);
+  const team=$("#councilTeamList"), candidates=$("#councilCandidates"), status=$("#councilTeamStatus");
+  async function renderList(box,people,adding) {
+    if(!box.isConnected)return;
+    const rows=[...people].sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ru"));
+    box.innerHTML=rows.length?rows.map((person,i)=>`<div class="brs-selected-person"><div>
+      <b>${esc(person.name||"Без имени")}</b><div class="meta">${esc(person.room||"")}</div></div>
+      ${adding||person.council_position==="member"?`<button type="button" class="small" data-council-row="${i}">${adding?"Добавить":"Убрать"}</button>`:""}</div>`).join("")
+      :`<p class="muted">${adding?"Жильцов для назначения не найдено":"В секторе пока нет участников"}</p>`;
+    box.querySelectorAll("[data-council-row]").forEach(button=>button.onclick=async()=>{
+      const person=rows[Number(button.dataset.councilRow)];
+      if(!adding&&!window.confirm(`Убрать ${person.name||"участника"} из сектора?`))return;
+      button.disabled=true;
+      status.textContent="";
+      try{
+        await changeCouncil({targetUid:person.id,position:adding?"member":"resident",sector:adding?sector:null});
+        if(adding)candidates.innerHTML="";
+        await refresh();
+        if(status.isConnected)status.textContent=adding?"Участник добавлен":"Участник убран из сектора";
+      }catch(e){if(status.isConnected)status.textContent=e.message||"Не удалось изменить состав"}
+      finally{button.disabled=false}
+    });
+  }
+  async function refresh(){const {data}=await getTeam();await renderList(team,data.people,false)}
+  $("#councilTeamClose").onclick=close;
+  $("#councilFind").onclick=async event=>{
+    const room=$("#councilFindRoom").value.trim(), button=event.currentTarget;
+    if(!validRoom(room)){status.textContent="Введите точный номер комнаты";return}
+    button.disabled=true;
+    status.textContent="";
+    try{const {data}=await getTeam({room});await renderList(candidates,data.people,true)}
+    catch(e){if(status.isConnected)status.textContent=e.message||"Не удалось найти жильцов"}
+    finally{button.disabled=false}
+  };
+  try{await refresh()}catch(e){if(status.isConnected)status.textContent=e.message||"Не удалось загрузить состав"}
+}
+
 
 function renderAdminUsers(){
   const q=($("#adminUserSearch")?.value||"").trim().toLowerCase();
@@ -2711,7 +2844,7 @@ function renderAdminUsers(){
     if(status==="verified"&&u.account_verified!==true)return false;
     if(status==="unverified"&&u.account_verified===true)return false;
     if(floor!=="all"&&roomFloor(u.room)!==floor)return false;
-    const fields=[u.name,u.room,u.group,role(u.role)];
+    const fields=[u.name,u.room,u.group,councilLabel(u)];
     if(profile.role==="admin")fields.push(u.phone,u.email);
     return !q||fields.join(" ").toLowerCase().includes(q);
   });
@@ -2724,7 +2857,11 @@ function renderAdminUsers(){
     button.setAttribute("aria-pressed",String(active));
   });
   updateDatabaseFilterButton("users");
-  const filtered=matching.filter(u=>adminRoleFilter==="all"||u.role===adminRoleFilter);
+  const showCouncil=adminRoleFilter==="student_council";
+  $("#adminCouncilTools").classList.toggle("hidden",!showCouncil);
+  $("#adminCouncilFilter").innerHTML=councilFilterOptions(adminListFilter.council);
+  const filtered=matching.filter(u=>(adminRoleFilter==="all"||u.role===adminRoleFilter)
+    &&(!showCouncil||councilMatches(u,adminListFilter.council)));
   const pageCount=Math.max(1,Math.ceil(filtered.length/adminUsersPageSize));
   adminUsersPage=Math.min(adminUsersPage,pageCount-1);
   const visible=filtered.slice(adminUsersPage*adminUsersPageSize,(adminUsersPage+1)*adminUsersPageSize);
@@ -2739,39 +2876,21 @@ function renderAdminUsers(){
           <span class="verification-badge ${u.account_verified===true?"is-verified":"is-unverified"}">${u.account_verified===true?"Подтверждён":"Не подтверждён"}</span>
           <div class="item-title">${esc(u.name||"Без имени")}${u.id!==me.uid&&u.resident_badge?` <span class="resident-badge-inline">${esc(u.resident_badge)}</span>`:""}</div>
           <div class="meta">
-            Комната ${esc(u.room||"—")} · Группа ${esc(u.group||"—")}${profile.role==="admin"?"<br>"+esc(u.phone||"—")+(u.email?" · "+esc(u.email):""):""}
+            Комната ${esc(u.room||"—")} · Группа ${esc(u.group||"—")}${u.role==="student_council"?"<br>"+esc(councilLabel(u)):""}${profile.role==="admin"?"<br>"+esc(u.phone||"—")+(u.email?" · "+esc(u.email):""):""}
           </div>
         </div>
         ${profile.role!=="admin"||u.id===me.uid
           ? `<span class="user-role-badge role-${esc(u.role||"resident")}">${role(u.role)}</span>`
           : `<div class="admin-user-actions">
-              <select data-role="${u.id}">
-                <option value="resident" ${u.role==="resident"?"selected":""}>Житель</option>
-                <option value="student_council" ${u.role==="student_council"?"selected":""}>Студсовет</option>
-              </select>
+              <button class="small" type="button" data-council-assignment="${esc(u.id)}">Назначение</button>
               <button class="delete-user-btn" data-delete-user="${u.id}" type="button">Удалить</button>
             </div>`
         }
       </div>`).join("") + (pageCount>1?`<div class="admin-pager"><button id="adminPrev" type="button" ${adminUsersPage===0?'disabled':''}>Назад</button><span>${adminUsersPage+1} из ${pageCount}</span><button id="adminNext" type="button" ${adminUsersPage===pageCount-1?'disabled':''}>Далее</button></div>`:"")
     : `<div class="glass empty">${q||status!=="all"||floor!=="all"||adminRoleFilter!=="all"?"Никого не нашли":"Пользователей пока нет"}</div>`;
 
-  $$("[data-role]").forEach(x=>x.onchange=async()=>{
-    if(profile.role!=="admin")return;
-    const user=adminUsersCache.find(u=>u.id===x.dataset.role);
-    const oldRole=user?.role;
-    try{
-      await updateDoc(doc(db,"users",x.dataset.role),{
-        role:x.value,
-        updated_at:serverTimestamp()
-      });
-      if(user) user.role=x.value;
-      renderAdminUsers();
-      toast("Роль изменена");
-    }catch(e){
-      if(user) user.role=oldRole;
-      x.value=oldRole||"resident";
-      toast("Не удалось изменить роль");
-    }
+  $$("[data-council-assignment]").forEach(button=>button.onclick=()=>{
+    openCouncilAssignment(adminUsersCache.find(user=>user.id===button.dataset.councilAssignment),button);
   });
 
   $$("[data-user-card]").forEach(card=>card.onclick=e=>{
@@ -2799,7 +2918,7 @@ function renderAdminUsers(){
         <div class="user-detail-field"><span>Комната</span><b>${esc(user.room||"—")}</b></div>
         <div class="user-detail-field"><span>Группа</span><b>${esc(user.group||"—")}</b></div>
         ${profile.role==="admin"?`<div class="user-detail-field"><span>Телефон</span><b>${esc(user.phone||"—")}</b></div><div class="user-detail-field full"><span>Почта</span><b>${esc(user.email||"—")}</b></div>`:""}
-        <div class="user-detail-field full"><span>Роль</span><b>${esc(role(user.role))}</b></div>
+        <div class="user-detail-field full"><span>Роль</span><b>${esc(councilLabel(user))}</b></div>
       </div>
       ${profile.role==="admin"&&user.role==="student_council"&&user.id!==me.uid?`<div class="glass badge-editor">
         <div class="badge-editor-row">
@@ -2904,7 +3023,8 @@ async function adminHistory(){
 const adminSearch=$("#adminUserSearch");
 $$('[data-user-role]').forEach(button=>button.onclick=()=>{adminRoleFilter=button.dataset.userRole;adminUsersPage=0;renderAdminUsers()});
 $("#adminFilterButton").onclick=()=>openDatabaseFilter("users");
-$("#adminFilterReset").onclick=()=>{adminListFilter.status="all";adminListFilter.floor="all";adminUsersPage=0;renderAdminUsers()};
+ $("#adminCouncilFilter").onchange=e=>{adminListFilter.council=e.target.value;adminUsersPage=0;renderAdminUsers()};
+$("#adminFilterReset").onclick=()=>{adminListFilter.status="all";adminListFilter.floor="all";adminListFilter.council="all";adminUsersPage=0;renderAdminUsers()};
 if(adminSearch){
   adminSearch.addEventListener("input",()=>{adminUsersPage=0;renderAdminUsers()});
 }
@@ -2923,6 +3043,7 @@ $$('[data-admin]').forEach(x=>x.onclick=()=>{
   $("#adminUsers").classList.toggle('hidden',!u);
   $("#adminHistory").classList.toggle('hidden',u);
   $("#adminUserTools")?.classList.toggle('hidden',!u);
+  $("#adminCouncilTools").classList.toggle("hidden",!u||adminRoleFilter!=="student_council");
   u?adminUsers():adminHistory();
 });function page(n){$("#brsRatingPage")?.classList.add("hidden");$("#bottom").classList.remove("hidden");
   if(n==="admin" && !canViewStudents()){
@@ -3009,6 +3130,7 @@ function switchModule(mod){
 $("#moduleBrand").onclick=()=>$("#moduleMenu").classList.toggle("hidden");$$('[data-module]').forEach(b=>b.onclick=()=>switchModule(b.dataset.module));
 $("#accountChip").onclick=(e)=>{e.stopPropagation();$("#moduleMenu").classList.add("hidden");$("#accountMenu").classList.toggle("hidden")};
 $("#accountProfile").onclick=()=>{$("#accountMenu").classList.add("hidden");switchModule("laundry");page("profile")};
+$("#accountCouncilTeam").onclick=e=>{const source=e.currentTarget;openCouncilTeam(source);$("#accountMenu").classList.add("hidden")};
 $("#accountUsers").onclick=()=>{if(!canViewStudents())return;$("#accountMenu").classList.add("hidden");switchModule("laundry");page("admin")};$("#accountBrsRating").onclick=()=>{if(!canViewBrsBase())return;$("#accountMenu").classList.add("hidden");openAdminBrsRating()};
 document.addEventListener("click",e=>{if(!e.target.closest("#accountChip")&&!e.target.closest("#accountMenu"))$("#accountMenu").classList.add("hidden")});
 

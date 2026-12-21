@@ -56,11 +56,13 @@ service cloud.firestore {
         && request.resource.data.role == 'resident'
         && request.resource.data.get('account_verified', false) == false
         && !request.resource.data.keys().hasAny([
-          'brs_access', 'brs_manage', 'brs_cancel', 'view_students', 'view_brs', 'resident_badge'
+          'brs_access', 'brs_manage', 'brs_cancel', 'view_students', 'view_brs', 'resident_badge',
+          'council_position', 'council_sector', 'council_floors'
         ])
         && validRoom(request.resource.data.room)
         && !exists(/databases/$(database)/documents/deleted_users/$(uid));
-      allow update: if isAdmin() || (
+      allow update: if (isAdmin() && !request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(['role', 'council_position', 'council_sector', 'council_floors'])) || (
         isCouncil()
         && request.auth.uid != uid
         && resource.data.role != 'admin'
@@ -74,7 +76,7 @@ service cloud.firestore {
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
           'role', 'brs_access', 'brs_manage', 'brs_cancel',
           'view_students', 'view_brs', 'resident_badge',
-          'created_at', 'email'
+          'created_at', 'email', 'council_position', 'council_sector', 'council_floors'
         ])
         && (
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['account_verified'])
