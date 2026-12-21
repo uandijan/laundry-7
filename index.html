@@ -2448,6 +2448,44 @@ body{background:transparent!important}
   }
   .floor-verification-alert{flex-basis:36px;width:36px;height:40px}
 }
+/* Events */
+body.module-laundry #bottom,body.module-laundry:not(.is-admin) #bottom{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#bottom [data-page="events"] .nav-label{font-size:clamp(9px,2.7vw,11px)!important}
+.events-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.events-heading .title,.events-heading h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.events-heading .small,.event-back{width:auto;min-height:44px}
+.events-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+#eventsContent .event-card,#eventsContent .event-panel{border-radius:24px;padding:clamp(14px,4vw,24px);min-width:0}
+.event-card{display:grid;align-content:start;justify-items:start;gap:9px;text-align:left;color:#163858;cursor:pointer}
+.event-card strong{font-size:1.13rem;line-height:1.25;overflow-wrap:anywhere;width:100%}
+.event-card time,.event-panel time{font-size:.84rem;font-weight:650;color:#46617b}
+.event-status{display:inline-block;width:fit-content;max-width:100%;border-radius:999px;padding:5px 9px;color:#425870;background:#e6edf5;font-size:.78rem;font-weight:750;overflow-wrap:anywhere}
+.event-status.is-open{color:#174f79;background:#dceffc}
+.event-panel{margin-bottom:12px;color:#152e4c;overflow-wrap:anywhere}
+.event-panel h1{font-size:clamp(1.45rem,6vw,2.2rem);line-height:1.15;margin:7px 0 12px}
+.event-description{white-space:pre-wrap;line-height:1.5;margin:0 0 12px}
+.event-membership{color:#15476d;font-weight:750;margin:12px 0 0}
+.event-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin-top:12px}
+.event-back{margin-bottom:10px!important}
+.event-message{color:#465f7b;margin:8px 0 0;font-size:.86rem}
+.event-message:empty{display:none}
+.event-roster{display:grid;gap:7px;margin:9px 0;max-height:min(65dvh,520px);overflow:auto;overscroll-behavior:contain}
+.event-roster-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;border:1px solid #d5e0eb;border-radius:15px;background:#f8fbff}
+.event-roster-row>div,.event-organizers{overflow-wrap:anywhere}
+.event-roster-row>.event-status{max-width:110px;text-align:center}
+.event-roster-row .attendance-button{width:auto;min-height:44px;white-space:normal;max-width:124px;font-size:.82rem}
+.event-roster-row .attendance-button[aria-pressed="true"]{color:#155a46;background:#e0f2e9;border-color:#a8d1c0}
+.event-form{min-width:0;overflow-wrap:anywhere}
+.event-form textarea{resize:vertical;min-height:75px}
+.event-form .input{width:100%;min-width:0;max-width:100%;font-size:16px}
+.event-form input[type="datetime-local"]{-webkit-appearance:none;appearance:none}
+.event-fieldset{min-width:0;margin:13px 0;padding:10px;border:1px solid #c9d8e6;border-radius:14px}
+.event-fieldset legend{padding:0 5px;color:#28466a;font-weight:760}
+.event-time-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.event-picker{max-height:160px;overflow:auto;overscroll-behavior:contain}
+.event-organizer-option{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:8px;padding:8px 2px;margin:0!important}
+.event-organizer-option input{width:17px;height:17px;margin:0;accent-color:#21699e}
+.event-card:focus-visible,.event-panel button:focus-visible,.event-form button:focus-visible{outline:2px solid #286399;outline-offset:2px}
 </style>
 </head>
 <body class="auth-pending">
@@ -2462,7 +2500,7 @@ body{background:transparent!important}
   <button id="clearBrsRatingSearch" class="search-clear hidden" type="button" aria-label="Очистить поиск">×</button>
 </div><button id="brsRatingFilterButton" class="database-filter-button" type="button" aria-label="Фильтр рейтинга">Фильтр</button><button id="brsRatingFilterReset" class="database-filter-reset hidden" type="button" aria-label="Сбросить фильтр">×</button></div>
 <div id="brsRatingList"><div class="loader">Загружаем рейтинг…</div></div>
-</section><section id="brsHomePage" class="hidden brs-page"><div class="brs-hero glass"><div class="brs-beta">БРС общежития №7</div><h1>Ваши баллы</h1><p>Достижения и история баллов в одном месте.</p></div><div id="brsPersonal"></div><div id="brsWork"></div></section><section id="brsHistoryPage" class="hidden brs-page"><div class="title">История БРС</div><div id="brsHistory"></div></section><section id="brsOperationPage" class="hidden brs-page"><div class="title">Операция</div><div id="brsOperation"></div></section><section id="brsManagePage" class="hidden brs-page"><div class="title">Управление БРС</div><div id="brsManage"></div></section></main><nav id="bottom" class="glass bottom"><button class="nav active laundry-nav" data-module-nav="laundry" data-page="schedule"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.2a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-label">Главная</span></button><button class="nav laundry-nav" data-module-nav="laundry" data-page="my"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 9h16"/><path d="M8 13h3M13 13h3M8 16h3"/></svg></span><span class="nav-label">Мои записи</span></button><button class="nav laundry-nav" data-module-nav="laundry" data-page="profile"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span class="nav-label">Профиль</span></button><button id="adminNav" class="nav hidden laundry-nav" style="display:none!important" data-module-nav="laundry" data-page="admin"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.1A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.18.36.39.68.6 1 .3.46.8.72 1.35.72H21v4h-.1A1.7 1.7 0 0 0 19.4 15z"/></svg></span><span class="nav-label">Управление</span></button><button class="nav brs-nav hidden" data-module-nav="brs" data-brs-page="home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.2a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-label">Главная</span></button><button id="brsOpNav" class="nav brs-nav hidden" data-module-nav="brs" data-brs-page="operation"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14M3.5 7.5 7 4l3.5 3.5M17 20V6M13.5 16.5 17 20l3.5-3.5"/></svg></span><span class="nav-label">Операция</span></button><button class="nav brs-nav hidden" data-module-nav="brs" data-brs-page="history"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="nav-label">История</span></button><button id="brsManageNav" class="nav brs-nav hidden" data-module-nav="brs" data-brs-page="manage"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.12-1.28l2-1.55-2-3.46-2.46 1a7 7 0 0 0-2.2-1.28L13.9 3h-4l-.32 2.43a7 7 0 0 0-2.2 1.28l-2.46-1-2 3.46 2 1.55A7 7 0 0 0 4.8 12c0 .44.04.87.12 1.28l-2 1.55 2 3.46 2.46-1a7 7 0 0 0 2.2 1.28L9.9 21h4l.32-2.43a7 7 0 0 0 2.2-1.28l2.46 1 2-3.46-2-1.55c.08-.41.12-.84.12-1.28z"/></svg></span><span class="nav-label">Управление</span></button></nav></section><div id="modal" class="modal hidden"><div id="sheet" class="sheet"></div></div>
+</section><section id="brsHomePage" class="hidden brs-page"><div class="brs-hero glass"><div class="brs-beta">БРС общежития №7</div><h1>Ваши баллы</h1><p>Достижения и история баллов в одном месте.</p></div><div id="brsPersonal"></div><div id="brsWork"></div></section><section id="brsHistoryPage" class="hidden brs-page"><div class="title">История БРС</div><div id="brsHistory"></div></section><section id="brsOperationPage" class="hidden brs-page"><div class="title">Операция</div><div id="brsOperation"></div></section><section id="brsManagePage" class="hidden brs-page"><div class="title">Управление БРС</div><div id="brsManage"></div></section><section id="eventsPage" class="hidden"><div id="eventsContent"></div></section></main><nav id="bottom" class="glass bottom"><button class="nav active laundry-nav" data-module-nav="laundry" data-page="schedule"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.2a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-label">Главная</span></button><button class="nav laundry-nav" data-module-nav="laundry" data-page="my"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 9h16"/><path d="M8 13h3M13 13h3M8 16h3"/></svg></span><span class="nav-label">Мои записи</span></button><button class="nav laundry-nav" data-module-nav="laundry" data-page="events" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 3v6m8-6v6M4 11h16m-11 5h6"/></svg></span><span class="nav-label">Мероприятия</span></button><button class="nav laundry-nav" data-module-nav="laundry" data-page="profile"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span class="nav-label">Профиль</span></button><button id="adminNav" class="nav hidden laundry-nav" style="display:none!important" data-module-nav="laundry" data-page="admin"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.1A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.18.36.39.68.6 1 .3.46.8.72 1.35.72H21v4h-.1A1.7 1.7 0 0 0 19.4 15z"/></svg></span><span class="nav-label">Управление</span></button><button class="nav brs-nav hidden" data-module-nav="brs" data-brs-page="home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.2a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-label">Главная</span></button><button id="brsOpNav" class="nav brs-nav hidden" data-module-nav="brs" data-brs-page="operation"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14M3.5 7.5 7 4l3.5 3.5M17 20V6M13.5 16.5 17 20l3.5-3.5"/></svg></span><span class="nav-label">Операция</span></button><button class="nav brs-nav hidden" data-module-nav="brs" data-brs-page="history"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="nav-label">История</span></button><button id="brsManageNav" class="nav brs-nav hidden" data-module-nav="brs" data-brs-page="manage"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.12-1.28l2-1.55-2-3.46-2.46 1a7 7 0 0 0-2.2-1.28L13.9 3h-4l-.32 2.43a7 7 0 0 0-2.2 1.28l-2.46-1-2 3.46 2 1.55A7 7 0 0 0 4.8 12c0 .44.04.87.12 1.28l-2 1.55 2 3.46 2.46-1a7 7 0 0 0 2.2 1.28L9.9 21h4l.32-2.43a7 7 0 0 0 2.2-1.28l2.46 1 2-3.46-2-1.55c.08-.41.12-.84.12-1.28z"/></svg></span><span class="nav-label">Управление</span></button></nav></section><div id="modal" class="modal hidden"><div id="sheet" class="sheet"></div></div>
 <script>
   if (/Android/i.test(navigator.userAgent)) {
     document.documentElement.classList.add("is-android");
@@ -3251,13 +3289,14 @@ $$('[data-admin]').forEach(x=>x.onclick=()=>{
   $("#adminUserTools")?.classList.toggle('hidden',!u);
   $("#adminCouncilTools").classList.toggle("hidden",!u||adminRoleFilter!=="student_council");
   u?adminUsers():adminHistory();
-});function page(n){$("#brsRatingPage")?.classList.add("hidden");$("#bottom").classList.remove("hidden");
+});function page(n,selectedEvent=null){$("#brsRatingPage")?.classList.add("hidden");$("#bottom").classList.remove("hidden");
   if(n==="admin" && !canViewStudents()){
     n="schedule";
     toast("Нет доступа к базе жильцов");
   }
   if(n==="admin"){$('[data-admin="history"]').classList.toggle("hidden",!hasAdminAccess());$('[data-admin="users"]').classList.add("active");$('[data-admin="history"]').classList.remove("active");$("#adminUsers").classList.remove("hidden");$("#adminHistory").classList.add("hidden");$("#adminUserTools").classList.remove("hidden")}
-  for(const id of['schedule','my','profile','admin'])$(`#${id}Page`).classList.add('hidden');
+  if(n!=='events')leaveEvents();
+  for(const id of['schedule','my','profile','admin','events'])$(`#${id}Page`).classList.add('hidden');
   const target=$(`#${n}Page`);
   target.classList.remove('hidden');
   window.scrollTo(0,0);
@@ -3266,6 +3305,7 @@ $$('[data-admin]').forEach(x=>x.onclick=()=>{
   target.classList.add('page-enter');
   $$('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===n));
   if(n==='my')loadMy();
+  if(n==='events')renderEvents(selectedEvent);
   if(n==='admin'&&canViewStudents())adminUsers();
 }$$('.nav').forEach(x=>x.onclick=()=>page(x.dataset.page));
 let stopRoleUpdates;
@@ -3277,6 +3317,9 @@ onAuthStateChanged(auth,async u=>{
   $("#floorVerificationAlert").classList.add("hidden");
   if(!u){
     me=profile=null;
+    eventScreenVersion++;
+    $("#eventsContent").replaceChildren();
+    $("#eventsPage").classList.add("hidden");
     adminUsersCache=[];
     adminBrsRatingUsers=[];adminBrsRatingTx=[];adminBrsRatingRows=[];brsUsers=[];brsSelectedUsers=[];brsSelectedUser=null;
     close();
@@ -3311,7 +3354,9 @@ onAuthStateChanged(auth,async u=>{
     watch();
     await loadBrsSettings();
     const wanted=localStorage.getItem("dorm7_module")==="brs"&&brsVisible()?"brs":"laundry";
-    switchModule(wanted);
+    const invitedEvent=eventParam();
+    switchModule(invitedEvent?"laundry":wanted);
+    if(invitedEvent)page("events",invitedEvent);
     document.body.classList.remove('auth-pending');
   }catch(e){
     console.error('Profile startup failed:',e);
@@ -3344,6 +3389,7 @@ function switchModule(mod){
     $$(".brs-page").forEach(x=>x.classList.add("hidden"));
     page("schedule");
   }else{
+    leaveEvents();
     ["schedulePage","myPage","profilePage","adminPage"].forEach(id=>$("#"+id).classList.add("hidden"));
     $("#brsOpNav").classList.toggle("hidden",!brsManager());
     $("#brsManageNav").classList.toggle("hidden",!hasAdminAccess());
@@ -3392,6 +3438,7 @@ async function openAdminBrsRating(){
   $("#exportBrsRatingExcel").classList.toggle("hidden",!hasAdminAccess());
   currentModule="laundry";
   $$(".brs-page").forEach(x=>x.classList.add("hidden"));
+  leaveEvents();
   ["schedulePage","myPage","profilePage","adminPage"].forEach(id=>$("#"+id)?.classList.add("hidden"));
   $("#brsRatingPage").classList.remove("hidden");
   $$(".nav").forEach(x=>x.classList.remove("active"));
@@ -3654,7 +3701,300 @@ function renderOpForm(){const targets=brsOperationMode==='multi'?brsSelectedUser
 }
 async function submitBrsOperation(){if(!brsManager())return;const targets=brsOperationMode==='multi'?brsSelectedUsers:(brsSelectedUser?[brsSelectedUser]:[]),reasonId=$("#brsReason").value,comment=$("#brsComment").value.trim(),raw=Math.abs(Number($("#brsPoints").value||0));if(targets.length>100)return toast("За одну операцию можно выбрать до 100 жильцов");if(!targets.length||!reasonId||!raw)return toast("Выберите жильца, основание и баллы");if(reasonId==="other"&&!comment)return toast("Для «Другое» нужен комментарий");const reason=brsReasons.find(x=>x.id===reasonId),reasonName=reason?.name||"Другое";if(reason&&reason.allow_custom_points!==true&&raw!==Math.abs(Number(reason.default_points||0)))return toast("Для этого основания количество баллов фиксировано");const points=brsOperationSign*raw;$("#modal").classList.remove("hidden");$("#sheet").innerHTML=`<h2>${targets.length>1?'Подтвердить множественную операцию?':'Подтвердить операцию?'}</h2><div class="selected-resident"><b>${targets.length>1?`${targets.length} жильцов`:esc(targets[0].name)}</b><div class="meta">${points>0?'+':''}${points} баллов ${targets.length>1?'каждому':''}<br>${esc(reasonName)}</div></div><div class="sheet-actions"><button id="brsNo" class="secondary">Отмена</button><button id="brsYes" class="primary">Подтвердить</button></div>`;$("#brsNo").onclick=close;$("#brsYes").onclick=async()=>{const btn=$("#brsYes");btn.disabled=true;btn.textContent="Сохраняем…";try{const now=new Date(),created_date=ymd(now),created_label=new Intl.DateTimeFormat("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(now),created_ms=Date.now(),batchId=targets.length>1?`batch_${me.uid}_${created_ms}`:null,batch=writeBatch(db);for(const u of targets){const ref=doc(collection(db,"brs_transactions"));const pub={student_uid:u.id,student_name:u.name||"",student_room:u.room||"",points,reason_id:reasonId,reason_name:reasonName,comment,created_date,created_label,created_ms,cancelled:false,created_at:serverTimestamp(),...(batchId?{batch_id:batchId}: {})};const audit={...pub,created_by:me.uid,created_by_name:profile.name||"",created_by_role:profile.role};batch.set(ref,pub);batch.set(doc(db,"brs_audit",ref.id),audit);batch.set(doc(db,"brs_manager_ops",me.uid,"items",ref.id),pub);batch.set(doc(db,"brs_view",ref.id),brsViewData(pub))}await batch.commit();close();toast(targets.length>1?`Операции сохранены: ${targets.length}`:"Операция сохранена");brsSelectedUser=null;brsSelectedUsers=[];brsPage("home")}catch(e){console.error('BRS operation failed:',e);btn.disabled=false;btn.textContent="Подтвердить";const code=String(e?.code||"unknown").slice(0,100),message=String(e?.message||e||"Описание отсутствует").slice(0,600);let access="не удалось проверить";try{const own=await getDoc(doc(db,"users",me.uid)),data=own.data();access=!own.exists()?"профиль не найден":hasAdminAccess(data)?"административный доступ":leadsSector(data)?"глава сектора":"должность не даёт права начисления"}catch(checkError){console.warn('BRS access diagnostic failed:',checkError)}$("#brsSaveError")?.remove();$("#sheet .sheet-actions")?.insertAdjacentHTML("beforebegin",`<div id="brsSaveError" class="brs-save-error" role="alert"><b>Не удалось сохранить операцию</b><div>Код: ${esc(code)}</div><code>${esc(message)}</code><div class="meta">Доступ по данным сервера: ${esc(access)}</div><div class="meta">Пакет: ${targets.length*4} записей. Пакет записывается целиком или не записывается. При сетевой ошибке перед повтором проверьте историю; Firestore может не указать, какая запись отклонена.</div></div>`)}}}
 async function renderBrsManage(){if(!hasAdminAccess())return brsPage("home");const box=$("#brsManage");box.innerHTML='<div class="loader">Загружаем…</div>';try{await loadReasons(true);box.innerHTML=`<div class="glass item"><div class="row"><div><div class="item-title">Основания</div><div class="meta">Нажмите на основание, чтобы изменить его</div></div><button id="addReason" class="small">+ Добавить</button></div><div id="reasonList" class="brs-list" style="margin-top:12px">${brsReasons.length?brsReasons.map(r=>`<div class="brs-reason-row" data-edit-reason="${r.id}"><div><b>${esc(r.name)}</b><div class="meta">${r.type==='credit'?'+':'−'}${Math.abs(Number(r.default_points||0))} · ${r.active===false?'выключено':'активно'} · ${r.allow_custom_points===true?'баллы можно менять':'баллы фиксированы'}</div></div><span>›</span></div>`).join(''):'<div class="empty">Оснований пока нет</div>'}</div></div>`;$("#addReason").onclick=()=>reasonDialog();$$('[data-edit-reason]').forEach(x=>x.onclick=()=>reasonDialog(brsReasons.find(r=>r.id===x.dataset.editReason)))}catch(e){box.innerHTML='<div class="glass empty">Не удалось загрузить управление</div>'}}
-function reasonDialog(r=null){const editing=!!r;$("#modal").classList.remove("hidden");$("#sheet").innerHTML=`<h2>${editing?'Изменить основание':'Новое основание'}</h2><label>Название</label><input id="reasonName" class="input" value="${esc(r?.name||'')}"><label>Тип</label><select id="reasonType" class="input"><option value="credit" ${r?.type==='credit'?'selected':''}>Начисление</option><option value="debit" ${r?.type==='debit'?'selected':''}>Списание</option></select><label>Баллы по умолчанию</label><input id="reasonPoints" class="input" type="number" min="1" step="1" value="${r?Math.abs(Number(r.default_points||0)):''}"><label>Категория</label><input id="reasonCategory" class="input" placeholder="Например, порядок" value="${esc(r?.category||'')}"><div class="brs-permission-box"><div class="brs-switch-row"><div><b>Разрешить изменять количество баллов</b><div class="meta">Управляющий сможет изменить стандартное значение при операции</div></div><label class="ios-switch"><input id="reasonCustom" type="checkbox" ${r?.allow_custom_points===true?'checked':''}><span></span></label></div><div class="brs-switch-row"><div><b>Основание активно</b><div class="meta">Выключенное основание не показывается при новых операциях</div></div><label class="ios-switch"><input id="reasonActive" type="checkbox" ${r?.active===false?'':'checked'}><span></span></label></div></div><div class="sheet-actions"><button id="reasonCancel" class="secondary">Без изменений</button><button id="reasonSave" class="primary">${editing?'Подтвердить изменения':'Сохранить'}</button></div>`;$("#reasonCancel").onclick=close;$("#reasonSave").onclick=async()=>{const name=$("#reasonName").value.trim(),pts=Math.abs(Number($("#reasonPoints").value||0));if(!name||!pts)return toast("Заполните название и баллы");const btn=$("#reasonSave");btn.disabled=true;btn.textContent=editing?'Подтверждаем…':'Сохраняем…';try{const data={name,type:$("#reasonType").value,default_points:pts,category:$("#reasonCategory").value.trim(),allow_custom_points:$("#reasonCustom").checked,active:$("#reasonActive").checked,updated_at:serverTimestamp()};if(editing)await updateDoc(doc(db,"brs_reasons",r.id),data);else{const ref=doc(collection(db,"brs_reasons"));await setDoc(ref,{...data,created_at:serverTimestamp()})}close();toast(editing?"Изменения сохранены":"Основание добавлено");renderBrsManage()}catch(e){btn.disabled=false;btn.textContent=editing?'Подтвердить изменения':'Сохранить';toast("Не удалось сохранить основание")}}}
+
+const eventDateFormatter=new Intl.DateTimeFormat("ru-RU",{
+  timeZone:"Europe/Moscow",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"
+});
+const eventDate=ms=>eventDateFormatter.format(ms);
+const eventParam=()=>new URL(location.href).searchParams.get("event");
+let eventScreenVersion=0;
+
+async function callEvent(action,data={}){
+  const response=await httpsCallable(functions,"campusEvents",{timeout:180000})({action,...data});
+  return response.data;
+}
+
+function eventLink(id){
+  const url=new URL(location.href);
+  if(id)url.searchParams.set("event",id);
+  else url.searchParams.delete("event");
+  return url;
+}
+
+function eventStatus(event){
+  if(event.status==="closed")return "Завершено";
+  if(event.status==="awarding")return "Подводим итоги";
+  if(event.registrationOpen)return "Запись открыта";
+  return event.registrationFrom>Date.now()?"Запись скоро откроется":"Запись закрыта";
+}
+
+function leaveEvents(){
+  const page=$("#eventsPage");
+  if(page.classList.contains("hidden"))return;
+  eventScreenVersion++;
+  page.classList.add("hidden");
+  if(eventParam())history.replaceState(history.state,"",eventLink(null));
+}
+
+async function renderEvents(id=null){
+  const version=++eventScreenVersion, root=$("#eventsContent");
+  history.replaceState(history.state,"",eventLink(id));
+  root.innerHTML='<div class="glass empty" role="status">Загружаем мероприятия…</div>';
+  try{
+    if(id){
+      const detail=await callEvent("details",{id});
+      if(version===eventScreenVersion)renderEventDetail(detail);
+      return;
+    }
+    const {events,canCreate}=await callEvent("list");
+    if(version!==eventScreenVersion)return;
+    root.innerHTML=`<header class="events-heading">
+      <h1 class="title">Мероприятия</h1>
+      ${canCreate?'<button id="newCampusEvent" class="primary small" type="button">Создать</button>':''}
+    </header>
+    <div class="events-list">${events.length?events.map(event=>`
+      <button class="glass event-card" type="button" data-event-id="${event.id}">
+        <time datetime="${new Date(event.startsAt).toISOString()}">${esc(eventDate(event.startsAt))} · МСК</time>
+        <strong>${esc(event.title)}</strong>
+        <span class="event-status ${event.registrationOpen?"is-open":""}">${eventStatus(event)}</span>
+      </button>`).join(""):'<div class="glass empty">Мероприятий пока нет</div>'}</div>`;
+    if($("#newCampusEvent"))$("#newCampusEvent").onclick=event=>openNewEvent(event.currentTarget);
+    root.querySelectorAll("[data-event-id]").forEach(button=>button.onclick=()=>{
+      window.scrollTo(0,0);
+      renderEvents(button.dataset.eventId);
+    });
+  }catch(error){
+    if(version!==eventScreenVersion)return;
+    root.innerHTML=`<div class="glass event-panel">
+      <p role="alert">${esc(error.message||"Не удалось загрузить мероприятие")}</p>
+      <button class="secondary" type="button" id="eventRecover">${id?"К мероприятиям":"Повторить"}</button>
+    </div>`;
+    $("#eventRecover").onclick=()=>renderEvents();
+  }
+}
+
+function renderEventDetail({event,mine,manage,canSeeRoster,canMark,canFinish,entries}){
+  const root=$("#eventsContent"), id=event.id;
+  const participants=entries.filter(item=>item.kind==="participant");
+  const organizers=entries.filter(item=>item.kind==="organizer");
+  root.innerHTML=`<button id="eventBack" class="secondary small event-back" type="button">← Мероприятия</button>
+    <article class="glass event-panel">
+      <time datetime="${new Date(event.startsAt).toISOString()}">${esc(eventDate(event.startsAt))} · МСК</time>
+      <h1>${esc(event.title)}</h1>
+      <p class="event-description">${esc(event.description)}</p>
+      <div class="event-status ${event.registrationOpen?"is-open":""}">${eventStatus(event)}</div>
+      ${event.registrationFrom!=null||event.registrationUntil!=null?`<p class="meta">Запись ${event.registrationFrom!=null?"с "+esc(eventDate(event.registrationFrom)):""}${event.registrationUntil!=null?" до "+esc(eventDate(event.registrationUntil)):""} (МСК)</p>`:""}
+      ${mine?`<p class="event-membership">${mine.kind==="organizer"?"Вы в числе организаторов":`Вы записаны · ${esc(mine.category)}${mine.present?" · Явка подтверждена":""}`}</p>`:""}
+      <div class="event-actions">
+        ${!mine&&event.registrationOpen?'<button id="eventJoin" class="primary" type="button">Участвовать</button>':""}
+        <button id="eventInvite" class="secondary" type="button">Приглашение</button>
+      </div>
+      <input id="eventShareLink" class="input hidden" aria-label="Ссылка на мероприятие" readonly>
+      <p id="eventMessage" class="event-message" role="status"></p>
+    </article>
+    ${canSeeRoster?`<section class="glass event-panel">
+      <div class="events-heading">
+        <h2>Участники</h2><button id="eventRefresh" class="secondary small" type="button">Обновить</button>
+      </div>
+      <p id="eventAttendanceCount" class="meta"></p>
+      ${organizers.length?`<p class="event-organizers"><strong>Организаторы</strong><br>${organizers.map(item=>esc(item.name)).join(", ")}</p>`:""}
+      ${participants.length?`<input id="eventRosterSearch" class="input" type="search" aria-label="Поиск участника" placeholder="Поиск по имени или комнате">
+        <div class="event-roster">${participants.map((item,index)=>`<div class="event-roster-row" data-attendee="${index}">
+          <div><b>${esc(item.name)}</b><div class="meta">${esc(item.category)}${item.room?" · "+esc(item.room):""}</div></div>
+          ${canMark?`<button type="button" data-mark="${index}" class="secondary small attendance-button" aria-pressed="${item.present}">${item.present?"Явка отмечена":"Отметить явку"}</button>`
+            :`<span class="event-status ${item.present?"is-open":""}">${item.present?"Пришёл":"Явка не отмечена"}</span>`}
+        </div>`).join("")}</div>`:'<div class="empty">Пока никто не записался</div>'}
+      ${manage&&canFinish?`<button id="eventFinish" class="primary" type="button">${event.status==="awarding"?"Продолжить начисление":"Завершить мероприятие"}</button>`:""}
+      <p id="eventRosterMessage" class="event-message" role="status"></p>
+    </section>`:""}`;
+  $("#eventBack").onclick=()=>renderEvents();
+  $("#eventInvite").onclick=async()=>{
+    const link=eventLink(id).href;
+    try{
+      await navigator.clipboard.writeText(link);
+      if($("#eventMessage"))$("#eventMessage").textContent="Ссылка скопирована";
+    }catch{
+      const input=$("#eventShareLink");
+      if(!input)return;
+      input.classList.remove("hidden");
+      input.value=link;
+      input.select();
+    }
+  };
+  if($("#eventJoin"))$("#eventJoin").onclick=click=>{
+    const button=click.currentTarget;
+    if(event.categories.length===1){
+      eventAction(button,$("#eventMessage"),async()=>{await callEvent("join",{id});await renderEvents(id)});
+      return;
+    }
+    $("#modal").classList.remove("hidden");
+    $("#sheet").innerHTML=`<form id="eventJoinForm" class="event-form">
+      <h2>В какой роли участвуете?</h2>
+      <label for="eventCategoryPick">Категория</label>
+      <select class="input" id="eventCategoryPick">${event.categories.map((name,index)=>`<option value="${index}">${esc(name)}</option>`).join("")}</select>
+      <div class="sheet-actions"><button type="button" class="secondary" id="cancelEventJoin">Отмена</button><button type="submit" class="primary">Записаться</button></div>
+      <p id="eventJoinMessage" class="event-message" role="status"></p></form>`;
+    animateSheetFrom(button);
+    $("#cancelEventJoin").onclick=close;
+    $("#eventJoinForm").onsubmit=submit=>{
+      submit.preventDefault();
+      const category=event.categories[Number($("#eventCategoryPick").value)];
+      eventAction(submit.submitter||$("#eventJoinForm [type=submit]"),$("#eventJoinMessage"),async()=>{
+        await callEvent("join",{id,category});
+        close();
+        await renderEvents(id);
+      });
+    };
+  };
+  if(!canSeeRoster)return;
+  const count=$("#eventAttendanceCount"), message=$("#eventRosterMessage");
+  const updateCount=()=>count.textContent=`Записались: ${participants.length} · Явка: ${participants.filter(item=>item.present).length}`;
+  updateCount();
+  $("#eventRefresh").onclick=()=>renderEvents(id);
+  const search=$("#eventRosterSearch");
+  if(search)search.oninput=()=>{
+    const q=search.value.trim().toLowerCase();
+    root.querySelectorAll("[data-attendee]").forEach(row=>{
+      const person=participants[Number(row.dataset.attendee)];
+      row.classList.toggle("hidden",![person.name,person.room,person.category].join(" ").toLowerCase().includes(q));
+    });
+  };
+  root.querySelectorAll("[data-mark]").forEach(button=>button.onclick=()=>eventAction(button,message,async()=>{
+    const person=participants[Number(button.dataset.mark)];
+    const {present}=await callEvent("attendance",{id,target:person.uid,present:!person.present});
+    person.present=present;
+    button.textContent=present?"Явка отмечена":"Отметить явку";
+    button.setAttribute("aria-pressed",String(present));
+    updateCount();
+  }));
+  const finish=$("#eventFinish");
+  if(finish)finish.onclick=()=>{
+    $("#modal").classList.remove("hidden");
+    $("#sheet").innerHTML=`<h2>${event.status==="awarding"?"Продолжить начисление?":"Завершить мероприятие?"}</h2>
+      <p class="muted">Баллы получат организаторы и участники с подтверждённой явкой.</p>
+      <div class="sheet-actions"><button id="eventFinishCancel" class="secondary" type="button">Назад</button>
+        <button id="eventFinishConfirm" class="primary" type="button">Начислить</button></div>
+      <p id="eventFinishMessage" class="event-message" role="status"></p>`;
+    animateSheetFrom(finish);
+    $("#eventFinishCancel").onclick=close;
+    $("#eventFinishConfirm").onclick=click=>eventAction(click.currentTarget,$("#eventFinishMessage"),async()=>{
+      const status=$("#eventFinishMessage");
+      status.textContent="Начисляем баллы…";
+      const result=await callEvent("finish",{id});
+      close();
+      await renderEvents(id);
+      toast(result.complete?`Баллы начислены: ${result.count}`:"Часть баллов начислена. Продолжите со страницы мероприятия.");
+    });
+  };
+}
+
+async function eventAction(button,status,work){
+  if(button.disabled)return;
+  button.disabled=true;
+  status.textContent="";
+  try{await work()}
+  catch(error){if(status.isConnected)status.textContent=error.message||"Не удалось выполнить действие"}
+  finally{button.disabled=false}
+}
+
+async function openNewEvent(source){
+  $("#modal").classList.remove("hidden");
+  $("#sheet").innerHTML=`<form id="newEventForm" class="event-form">
+    <h2>Новое мероприятие</h2>
+    <label for="eventTitle">Название</label><input id="eventTitle" class="input" maxlength="120" required>
+    <label for="eventDescription">Описание</label><textarea id="eventDescription" class="input" rows="3" maxlength="2500" required></textarea>
+    <label for="eventStartsAt">Дата и время (МСК)</label><input id="eventStartsAt" class="input" type="datetime-local" required>
+    <fieldset class="event-fieldset"><legend>Сроки записи (МСК)</legend>
+      <div class="event-time-grid">
+        <div><label for="eventFrom">Открыть запись</label><input id="eventFrom" class="input" type="datetime-local"></div>
+        <div><label for="eventUntil">Закрыть запись</label><input id="eventUntil" class="input" type="datetime-local"></div>
+      </div>
+      <p class="meta">Оставьте поля пустыми для записи без сроков.</p>
+    </fieldset>
+    <label for="eventCategories">Категории участников</label>
+    <textarea id="eventCategories" class="input" rows="3" maxlength="730" placeholder="Одна категория на строку"></textarea>
+    <p class="meta">Если оставить поле пустым, будет одна категория «Участник».</p>
+    <fieldset class="event-fieldset">
+      <legend>Организаторы</legend><div id="eventOrganizerPicker" class="event-picker"><span class="meta">Загружаем состав сектора…</span></div>
+    </fieldset>
+    <div class="sheet-actions"><button id="eventNewCancel" class="secondary" type="button">Отмена</button>
+      <button id="eventPublish" class="primary" type="submit" disabled>Создать</button></div>
+    <p id="eventCreateMessage" class="event-message" role="status"></p>
+  </form>`;
+  animateSheetFrom(source);
+  const form=$("#newEventForm"), picker=$("#eventOrganizerPicker"), status=$("#eventCreateMessage"), submit=$("#eventPublish");
+  const eventId=crypto.randomUUID().replaceAll("-","").slice(0,20);
+  $("#eventNewCancel").onclick=close;
+  form.onsubmit=event=>{
+    event.preventDefault();
+    eventAction(submit,status,async()=>{
+      const categories=$("#eventCategories").value.split("\n").map(line=>line.trim()).filter(Boolean);
+      const organizers=[...picker.querySelectorAll("input:checked:not(:disabled)")].map(input=>input.value);
+      const {id}=await callEvent("create",{
+        id:eventId,title:$("#eventTitle").value,description:$("#eventDescription").value,startsAt:$("#eventStartsAt").value,
+        registrationFrom:$("#eventFrom").value,registrationUntil:$("#eventUntil").value,categories,organizers
+      });
+      close();
+      await renderEvents(id);
+    });
+  };
+  try{
+    const {people}=await callEvent("organizers");
+    if(!form.isConnected)return;
+    people.sort((a,b)=>Number(b.head)-Number(a.head)||a.name.localeCompare(b.name,"ru"));
+    picker.innerHTML=people.length?people.map(person=>`
+      <label class="event-organizer-option"><input type="checkbox" value="${esc(person.uid)}" ${person.head?"checked disabled":""}>
+        <span>${esc(person.name||"Без имени")}${person.head?' <small class="meta">· глава сектора</small>':''}</span></label>`).join("")
+      :'<span class="meta">Состав культмасса пока пуст.</span>';
+    submit.disabled=!people.some(person=>person.head);
+    if(submit.disabled)status.textContent="Сначала назначьте главу культурно-массового сектора.";
+  }catch(error){
+    if(status.isConnected)status.textContent=error.message||"Не удалось загрузить состав сектора";
+  }
+}
+
+async function eventAutomationDialog(reason){
+  $("#sheet").innerHTML=`<form id="eventAutomationForm" class="event-form">
+    <h2>Автоматизация</h2><p class="muted">${esc(reason.name)}</p>
+    <label for="eventAutomationSlot">Начисление за мероприятие</label>
+    <select id="eventAutomationSlot" class="input" disabled>
+      <option value="">Без автоматизации</option>
+      <option value="organizer">Организация мероприятия</option>
+      <option value="participant">Участие в мероприятии</option>
+    </select>
+    <p id="eventAutomationHint" class="meta"></p>
+    <div class="sheet-actions"><button id="eventAutomationBack" class="secondary" type="button">Назад</button>
+      <button id="eventAutomationSave" class="primary" type="submit" disabled>Сохранить</button></div>
+    <p id="eventAutomationStatus" class="event-message" role="status"></p>
+  </form>`;
+  const form=$("#eventAutomationForm"), select=$("#eventAutomationSlot"), status=$("#eventAutomationStatus");
+  const hint=$("#eventAutomationHint"), submit=$("#eventAutomationSave");
+  $("#eventAutomationBack").onclick=()=>reasonDialog(reason);
+  try{
+    const {slots}=await callEvent("getAutomation");
+    if(!form.isConnected)return;
+    select.value=Object.keys(slots).find(slot=>slots[slot]===reason.id)||"";
+    select.disabled=submit.disabled=false;
+    const updateHint=()=>{
+      const previous=slots[select.value];
+      hint.textContent=previous&&previous!==reason.id?"Этот слот уже занят. При сохранении выбранный шаблон его заменит.":"Шаблон по-прежнему можно использовать для ручных начислений.";
+    };
+    select.onchange=updateHint;
+    updateHint();
+    form.onsubmit=event=>{
+      event.preventDefault();
+      eventAction(submit,status,async()=>{
+        await callEvent("setAutomation",{reasonId:reason.id,slot:select.value});
+        if(form.isConnected)reasonDialog(reason);
+        toast("Автоматизация сохранена");
+      });
+    };
+  }catch(error){
+    if(status.isConnected)status.textContent=error.message||"Не удалось открыть настройки автоматизации";
+  }
+}
+
+function reasonDialog(r=null){const editing=!!r;$("#modal").classList.remove("hidden");$("#sheet").innerHTML=`<h2>${editing?'Изменить основание':'Новое основание'}</h2><label>Название</label><input id="reasonName" class="input" value="${esc(r?.name||'')}"><label>Тип</label><select id="reasonType" class="input"><option value="credit" ${r?.type==='credit'?'selected':''}>Начисление</option><option value="debit" ${r?.type==='debit'?'selected':''}>Списание</option></select><label>Баллы по умолчанию</label><input id="reasonPoints" class="input" type="number" min="1" step="1" value="${r?Math.abs(Number(r.default_points||0)):''}"><label>Категория</label><input id="reasonCategory" class="input" placeholder="Например, порядок" value="${esc(r?.category||'')}"><div class="brs-permission-box"><div class="brs-switch-row"><div><b>Разрешить изменять количество баллов</b><div class="meta">Управляющий сможет изменить стандартное значение при операции</div></div><label class="ios-switch"><input id="reasonCustom" type="checkbox" ${r?.allow_custom_points===true?'checked':''}><span></span></label></div><div class="brs-switch-row"><div><b>Основание активно</b><div class="meta">Выключенное основание не показывается при новых операциях</div></div><label class="ios-switch"><input id="reasonActive" type="checkbox" ${r?.active===false?'':'checked'}><span></span></label></div></div>${editing?'<button id="reasonAutomation" class="secondary event-back" type="button">Автоматизация</button>':""}<div class="sheet-actions"><button id="reasonCancel" class="secondary">Без изменений</button><button id="reasonSave" class="primary">${editing?'Подтвердить изменения':'Сохранить'}</button></div>`;$("#reasonCancel").onclick=close;if(editing)$("#reasonAutomation").onclick=()=>eventAutomationDialog(r);$("#reasonSave").onclick=async()=>{const name=$("#reasonName").value.trim(),pts=Math.abs(Number($("#reasonPoints").value||0));if(!name||!pts)return toast("Заполните название и баллы");const btn=$("#reasonSave");btn.disabled=true;btn.textContent=editing?'Подтверждаем…':'Сохраняем…';try{const data={name,type:$("#reasonType").value,default_points:pts,category:$("#reasonCategory").value.trim(),allow_custom_points:$("#reasonCustom").checked,active:$("#reasonActive").checked,updated_at:serverTimestamp()};if(editing)await updateDoc(doc(db,"brs_reasons",r.id),data);else{const ref=doc(collection(db,"brs_reasons"));await setDoc(ref,{...data,created_at:serverTimestamp()})}close();toast(editing?"Изменения сохранены":"Основание добавлено");renderBrsManage()}catch(e){btn.disabled=false;btn.textContent=editing?'Подтвердить изменения':'Сохранить';toast("Не удалось сохранить основание")}}}
 
 
 
