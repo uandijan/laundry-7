@@ -77,7 +77,7 @@ service cloud.firestore {
         isCouncil()
         && request.auth.uid != uid
         && resource.data.role != 'admin'
-        && hasCouncilPosition(userDoc().data, ['head', 'floor_steward'])
+        && hasCouncilPosition(userDoc().data, ['head'])
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['account_verified', 'updated_at'])
         && request.resource.data.account_verified is bool
@@ -151,7 +151,7 @@ service cloud.firestore {
         && request.resource.data.room == getAfter(/databases/$(database)/documents/users/$(uid)).data.room
         && request.resource.data.account_verified == getAfter(/databases/$(database)/documents/users/$(uid)).data.get('account_verified', false)
       ) || (
-        canViewStudents() && request.auth.uid != uid
+        signedIn() && hasCouncilPosition(userDoc().data, ['head']) && request.auth.uid != uid
         && request.resource.data.keys().hasOnly(['name', 'room', 'account_verified'])
         && request.resource.data.name == getAfter(/databases/$(database)/documents/users/$(uid)).data.name
         && request.resource.data.room == getAfter(/databases/$(database)/documents/users/$(uid)).data.room

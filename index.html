@@ -2393,13 +2393,36 @@ body{background:transparent!important}
 #modal.rating-history-mode .brs-rating-profile-head .meta{color:#365c80!important;font-weight:750}
 #modal.rating-history-mode .brs-rating-profile-head .score-big{color:#0d559f!important}
 @media(max-width:520px){.welcome{padding:14px 15px}.welcome h1{font-size:24px!important}}
+
+#adminCouncilTools{margin:0 0 12px}
+#adminCouncilFilter{
+  min-height:46px;color:#234369;background-color:#f8fbff!important;
+  border:1px solid #a9c5e0!important;box-shadow:0 3px 9px rgba(32,69,106,.12)!important
+}
+#adminCouncilFilter:focus-visible,.floor-verification-alert:focus-visible{
+  outline:2px solid #3e78b9;outline-offset:2px
+}
+.top-account-actions{display:flex;align-items:center;gap:6px;min-width:0}
+.floor-verification-alert{
+  flex:0 0 40px;width:40px;height:40px;padding:0;display:grid;place-items:center;
+  border-radius:14px;border:1px solid #edc3cb!important;
+  background:#fff4f6!important;color:#b72641;font-size:23px;font-weight:850;cursor:pointer
+}
+@media(max-width:420px){
+  .top-inner:has(#floorVerificationAlert:not(.hidden)){gap:6px}
+  .top-inner:has(#floorVerificationAlert:not(.hidden)) #moduleBrand{min-width:0}
+  .top-inner:has(#floorVerificationAlert:not(.hidden)) #topName{
+    display:block;max-width:12ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+  }
+  .floor-verification-alert{flex-basis:36px;width:36px;height:40px}
+}
 </style>
 </head>
 <body class="auth-pending">
 <div id="globalBg" aria-hidden="true"></div><div id="authBoot"><div class="auth-spinner"></div></div><div id="pullRefresh" aria-hidden="true"><div class="pr-spinner"></div></div>
 <div id="toast" class="toast hidden"></div>
 <section id="authView" class="auth"><div class="auth-wrap"><div class="brand">CAMPUS KGMU</div><div class="hero">Общежитие №7</div><p class="muted">Единый портал общежития</p><div class="glass card"><div class="tabs"><button id="loginTab" class="tab active">Вход</button><button id="registerTab" class="tab">Регистрация</button></div><form id="loginForm"><label>Почта</label><input id="loginEmail" class="input" type="email" required><label>Пароль</label><input id="loginPassword" class="input" type="password" required><div style="height:14px"></div><button class="primary">Войти</button><div class="divider">или</div><button id="google1" class="secondary" type="button">Продолжить с Google</button><p style="text-align:center"><a id="reset" href="#" style="color:#82c5ff">Забыли пароль?</a></p></form><form id="registerForm" class="hidden"><label>ФИО</label><input id="regName" class="input" required><label>Комната</label><input id="regRoom" class="input" placeholder="Например, 2.3.1" type="text" inputmode="text" autocomplete="off" required><label>Группа</label><input id="regGroup" class="input" placeholder="1616 или 1616А" inputmode="text" autocomplete="off" required><div class="profile-hint">Четыре цифры подряд без разделителей; одна буква в конце необязательна.</div><label>Телефон</label><input id="regPhone" class="input" type="tel" placeholder="+7 900 123-45-67" required><label>Почта</label><input id="regEmail" class="input" type="email" required><label>Пароль</label><input id="regPassword" class="input" type="password" minlength="6" required><div style="height:14px"></div><button class="primary">Зарегистрироваться</button><div class="divider">или</div><button id="google2" class="secondary" type="button">Продолжить с Google</button></form></div></div></section>
-<section id="appView" class="hidden"><header class="topbar"><div class="top-inner"><button id="moduleBrand" class="mini-brand module-brand" type="button"><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.08"><span style="font-size:12px;font-weight:900;letter-spacing:.04em">CAMPUS KGMU</span><span style="font-size:10px;font-weight:700;opacity:.68">Общежитие №7 · <span id="moduleName">Стирка</span></span></span><span class="module-chevron">⌄</span></button><div id="moduleMenu" class="glass module-menu hidden"><button data-module="laundry"><span>🧺 Стирка</span><b id="laundryCheck">✓</b></button><button id="brsModuleOption" data-module="brs" class="hidden"><span>📊 БРС</span><b id="brsCheck"></b></button></div><button id="accountChip" class="user-chip" type="button"><div id="avatar" class="avatar">U</div><div><div id="topName" style="font-size:12px;font-weight:800">Пользователь</div><div id="topRole" style="font-size:11px;color:var(--muted)">Профиль</div></div></button><div id="accountMenu" class="glass account-menu hidden"><button id="accountProfile" type="button">👤 Профиль</button><button id="accountUsers" class="hidden" type="button">👥 База жильцов</button><button id="accountCouncilTeam" class="hidden" type="button">Мой сектор</button><button id="accountBrsRating" class="hidden" type="button">🏆 Рейтинг БРС</button></div></div></header><main class="app"><section id="schedulePage"><div class="welcome"><h1 id="hello">Добрый день!</h1><p>Выберите удобное время для стирки</p><div id="nextBookingSummary" class="next-booking-summary hidden"></div></div><div id="dates" class="dates"></div><div class="glass schedule-card"><div class="multi-tools"><button id="multiToggle" class="multi-toggle" type="button">Выбрать несколько</button><span id="multiNote" class="multi-note hidden">Выбрано: <b id="multiCount">0</b></span><button id="multiConfirm" class="multi-confirm hidden" type="button" disabled>Забронировать</button></div><div id="scheduleGrid" class="grid-wrap"><div class="loader">Загружаем расписание…</div></div><div class="legend"><span><i class="dot" style="background:var(--green)"></i>Свободно</span><span><i class="dot" style="background:var(--blue)"></i>Моя запись</span><span><i class="dot" style="background:var(--red)"></i>Занято</span><span><i class="dot" style="background:var(--gray)"></i>Недоступно</span></div></div></section><section id="myPage" class="hidden"><div class="title">Мои записи</div><div id="myBookings"></div></section><section id="profilePage" class="hidden"><div class="title">Профиль</div><div class="glass item"><div class="profile-head"><div class="profile-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></div><div><div id="profileName" class="profile-name"></div><div id="profileMeta" class="meta"></div><div id="profileRole" class="meta"></div></div></div></div><div class="glass item"><div class="menu"><span>Имя</span><b id="pName"></b></div><div class="menu"><span>Комната</span><b id="pRoom"></b></div><div class="menu"><span>Группа</span><b id="pGroup"></b></div><div class="menu"><span>Телефон</span><b id="pPhone"></b></div><div class="menu"><span>Почта</span><b id="pEmail"></b></div></div><button id="editProfile" class="secondary">Изменить данные</button><div style="height:9px"></div><button id="logout" class="secondary danger">Выйти</button></section><section id="adminPage" class="hidden"><div class="title">База жильцов</div><div class="admin-tabs"><button class="pill active" data-admin="users">Пользователи</button><button class="pill" data-admin="history">История</button></div><div id="adminUserTools"><div class="admin-stats"><button class="glass stat-card is-active" data-user-role="all" type="button" aria-pressed="true"><span>Всего</span><b id="statTotal">0</b></button><button class="glass stat-card" data-user-role="resident" type="button" aria-pressed="false"><span>Жителей</span><b id="statResidents">0</b></button><button class="glass stat-card" data-user-role="student_council" type="button" aria-pressed="false"><span>Студсовет</span><b id="statCouncil">0</b></button></div><div class="database-search-row"><div class="glass admin-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="adminUserSearch" type="search" placeholder="Поиск по имени, комнате, телефону или почте" autocomplete="off"><button id="clearAdminSearch" class="search-clear hidden" type="button" aria-label="Очистить поиск">×</button></div><button id="adminFilterButton" class="database-filter-button" type="button" aria-label="Фильтр жильцов">Фильтр</button><button id="adminFilterReset" class="database-filter-reset hidden" type="button" aria-label="Сбросить фильтр">×</button></div></div><div id="adminCouncilTools" class="hidden" style="margin:0 0 12px"><label for="adminCouncilFilter">Состав студсовета</label><select class="input" id="adminCouncilFilter"></select></div><div id="adminUsers"></div><div id="adminHistory" class="hidden"></div></section><section id="brsRatingPage" class="hidden">
+<section id="appView" class="hidden"><header class="topbar"><div class="top-inner"><button id="moduleBrand" class="mini-brand module-brand" type="button"><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.08"><span style="font-size:12px;font-weight:900;letter-spacing:.04em">CAMPUS KGMU</span><span style="font-size:10px;font-weight:700;opacity:.68">Общежитие №7 · <span id="moduleName">Стирка</span></span></span><span class="module-chevron">⌄</span></button><div id="moduleMenu" class="glass module-menu hidden"><button data-module="laundry"><span>🧺 Стирка</span><b id="laundryCheck">✓</b></button><button id="brsModuleOption" data-module="brs" class="hidden"><span>📊 БРС</span><b id="brsCheck"></b></button></div><div class="top-account-actions"><button id="floorVerificationAlert" class="glass floor-verification-alert hidden" type="button" aria-label="Неподтверждённые жильцы"><span aria-hidden="true">!</span></button><button id="accountChip" class="user-chip" type="button"><div id="avatar" class="avatar">U</div><div><div id="topName" style="font-size:12px;font-weight:800">Пользователь</div><div id="topRole" style="font-size:11px;color:var(--muted)">Профиль</div></div></button></div><div id="accountMenu" class="glass account-menu hidden"><button id="accountProfile" type="button">👤 Профиль</button><button id="accountUsers" class="hidden" type="button">👥 База жильцов</button><button id="accountCouncilTeam" class="hidden" type="button">Мой сектор</button><button id="accountBrsRating" class="hidden" type="button">🏆 Рейтинг БРС</button></div></div></header><main class="app"><section id="schedulePage"><div class="welcome"><h1 id="hello">Добрый день!</h1><p>Выберите удобное время для стирки</p><div id="nextBookingSummary" class="next-booking-summary hidden"></div></div><div id="dates" class="dates"></div><div class="glass schedule-card"><div class="multi-tools"><button id="multiToggle" class="multi-toggle" type="button">Выбрать несколько</button><span id="multiNote" class="multi-note hidden">Выбрано: <b id="multiCount">0</b></span><button id="multiConfirm" class="multi-confirm hidden" type="button" disabled>Забронировать</button></div><div id="scheduleGrid" class="grid-wrap"><div class="loader">Загружаем расписание…</div></div><div class="legend"><span><i class="dot" style="background:var(--green)"></i>Свободно</span><span><i class="dot" style="background:var(--blue)"></i>Моя запись</span><span><i class="dot" style="background:var(--red)"></i>Занято</span><span><i class="dot" style="background:var(--gray)"></i>Недоступно</span></div></div></section><section id="myPage" class="hidden"><div class="title">Мои записи</div><div id="myBookings"></div></section><section id="profilePage" class="hidden"><div class="title">Профиль</div><div class="glass item"><div class="profile-head"><div class="profile-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></div><div><div id="profileName" class="profile-name"></div><div id="profileMeta" class="meta"></div><div id="profileRole" class="meta"></div></div></div></div><div class="glass item"><div class="menu"><span>Имя</span><b id="pName"></b></div><div class="menu"><span>Комната</span><b id="pRoom"></b></div><div class="menu"><span>Группа</span><b id="pGroup"></b></div><div class="menu"><span>Телефон</span><b id="pPhone"></b></div><div class="menu"><span>Почта</span><b id="pEmail"></b></div></div><button id="editProfile" class="secondary">Изменить данные</button><div style="height:9px"></div><button id="logout" class="secondary danger">Выйти</button></section><section id="adminPage" class="hidden"><div class="title">База жильцов</div><div class="admin-tabs"><button class="pill active" data-admin="users">Пользователи</button><button class="pill" data-admin="history">История</button></div><div id="adminUserTools"><div class="admin-stats"><button class="glass stat-card is-active" data-user-role="all" type="button" aria-pressed="true"><span>Всего</span><b id="statTotal">0</b></button><button class="glass stat-card" data-user-role="resident" type="button" aria-pressed="false"><span>Жителей</span><b id="statResidents">0</b></button><button class="glass stat-card" data-user-role="student_council" type="button" aria-pressed="false"><span>Студсовет</span><b id="statCouncil">0</b></button></div><div class="database-search-row"><div class="glass admin-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="adminUserSearch" type="search" placeholder="Поиск по имени, комнате, телефону или почте" autocomplete="off"><button id="clearAdminSearch" class="search-clear hidden" type="button" aria-label="Очистить поиск">×</button></div><button id="adminFilterButton" class="database-filter-button" type="button" aria-label="Фильтр жильцов">Фильтр</button><button id="adminFilterReset" class="database-filter-reset hidden" type="button" aria-label="Сбросить фильтр">×</button></div></div><div id="adminCouncilTools" class="hidden"><select class="input" id="adminCouncilFilter" aria-label="Состав студсовета"></select></div><div id="adminUsers"></div><div id="adminHistory" class="hidden"></div></section><section id="brsRatingPage" class="hidden">
 <div class="brs-rating-heading"><div class="title">Рейтинг БРС</div><button id="exportBrsRatingExcel" class="brs-excel-export" type="button">Экспорт</button></div>
 <div class="database-search-row"><div class="glass brs-rating-search">
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
@@ -2868,6 +2891,88 @@ async function openCouncilTeam(source) {
 }
 
 
+
+let floorQueue = [];
+let floorQueueVersion = 0;
+let floorQueueLoadedAt = 0;
+function canConfirmResident(user) {
+  if(profile?.role==="admin")return true;
+  if(!canViewStudents()||user.id===me?.uid||user.role==="admin")return false;
+  return !isFloorSteward()||(profile.council_floors||[]).includes(Number(roomFloor(user.room)));
+}
+function paintFloorAlert() {
+  const button=$("#floorVerificationAlert");
+  button.classList.toggle("hidden",!isFloorSteward()||floorQueue.length===0);
+  button.setAttribute("aria-label","Неподтверждённые жильцы на ваших этажах: "+floorQueue.length);
+}
+async function refreshFloorQueue(force=false) {
+  if(!isFloorSteward()||!me?.uid)return;
+  if(!force&&Date.now()-floorQueueLoadedAt<60000)return;
+  const uid=me.uid, version=++floorQueueVersion;
+  const {data}=await httpsCallable(functions,"listFloorVerifications")();
+  if(me?.uid!==uid||version!==floorQueueVersion)return;
+  floorQueue=data.people;
+  floorQueueLoadedAt=Date.now();
+  paintFloorAlert();
+}
+async function saveResidentVerification(user,verified) {
+  if(!canConfirmResident(user))throw Error("Нет права подтверждать этот аккаунт");
+  if(isFloorSteward()){
+    await httpsCallable(functions,"verifyResidentOnFloor")({targetUid:user.id,verified});
+    floorQueueVersion++;
+    floorQueue=floorQueue.filter(person=>person.id!==user.id);
+    if(!verified)floorQueue.push({id:user.id,name:user.name,room:user.room,group:user.group});
+    paintFloorAlert();
+  }else{
+    const batch=writeBatch(db);
+    batch.update(doc(db,"users",user.id),{account_verified:verified,updated_at:serverTimestamp()});
+    batch.set(doc(db,"brs_profiles",user.id),brsProfileData({...user,account_verified:verified}));
+    await batch.commit();
+  }
+  user.account_verified=verified;
+  const cached=adminUsersCache.find(person=>person.id===user.id);
+  if(cached)cached.account_verified=verified;
+  if(user.id===me?.uid)profile.account_verified=verified;
+}
+async function openFloorVerification(source) {
+  if(!isFloorSteward())return;
+  $("#modal").classList.remove("hidden");
+  $("#sheet").innerHTML=`<h2>Подтверждение жильцов</h2>
+    <p class="muted">На закреплённых за вами этажах есть неподтверждённые аккаунты. Проверьте данные жильца перед подтверждением.</p>
+    <div id="floorVerificationList" class="brs-list"></div>
+    <p id="floorVerificationStatus" class="meta" role="status"></p>
+    <button id="closeFloorVerification" class="secondary" type="button">Закрыть</button>`;
+  animateSheetFrom(source);
+  const list=$("#floorVerificationList"), status=$("#floorVerificationStatus");
+  $("#closeFloorVerification").onclick=close;
+  function draw() {
+    if(!list.isConnected)return;
+    const people=[...floorQueue].sort((a,b)=>a.room.localeCompare(b.room,"ru",{numeric:true})||
+      a.name.localeCompare(b.name,"ru"));
+    list.innerHTML=people.length?people.map((user,index)=>`<div class="brs-selected-person"><div>
+      <b>${esc(user.name||"Без имени")}</b>
+      <div class="meta">Комната ${esc(user.room)} · Группа ${esc(user.group||"—")}</div>
+      </div><button type="button" class="small" data-floor-confirm="${index}">Подтвердить</button></div>`).join("")
+      :'<div class="glass empty">Неподтверждённых аккаунтов на ваших этажах нет</div>';
+    list.querySelectorAll("[data-floor-confirm]").forEach(button=>button.onclick=async()=>{
+      button.disabled=true;
+      status.textContent="";
+      try {
+        await saveResidentVerification(people[Number(button.dataset.floorConfirm)],true);
+        draw();
+        if(status.isConnected)status.textContent="Аккаунт подтверждён";
+      } catch(error) {
+        if(status.isConnected)status.textContent=error.message||"Не удалось подтвердить аккаунт";
+        button.disabled=false;
+      }
+    });
+  }
+  draw();
+  try{await refreshFloorQueue();draw()}
+  catch(error){if(status.isConnected)status.textContent="Не удалось обновить список"}
+}
+
+
 function renderAdminUsers(){
   const q=($("#adminUserSearch")?.value||"").trim().toLowerCase();
   const {status,floor}=adminListFilter;
@@ -2945,7 +3050,7 @@ function renderAdminUsers(){
         <button id="userDetailClose" class="user-detail-close" type="button">×</button>
       </div>
 
-      ${profile.role==="admin"||(canViewStudents()&&user.role!=="admin"&&user.id!==me.uid)?`<div class="glass item verification-panel"><div class="brs-switch-row"><div><b>Подтверждение аккаунта</b><div class="meta">Данные жильца проверены</div></div><label class="ios-switch" aria-label="Подтвердить аккаунт"><input id="detailVerified" type="checkbox" ${user.account_verified===true?"checked":""}><span></span></label></div></div>`:""}
+      ${canConfirmResident(user)?`<div class="glass item verification-panel"><div class="brs-switch-row"><div><b>Подтверждение аккаунта</b><div class="meta">Данные жильца проверены</div></div><label class="ios-switch" aria-label="Подтвердить аккаунт"><input id="detailVerified" type="checkbox" ${user.account_verified===true?"checked":""}><span></span></label></div></div>`:""}
       <div class="user-detail-grid">
         <div class="user-detail-field"><span>Комната</span><b>${esc(user.room||"—")}</b></div>
         <div class="user-detail-field"><span>Группа</span><b>${esc(user.group||"—")}</b></div>
@@ -2968,7 +3073,23 @@ function renderAdminUsers(){
       </div>`;
     animateSheetFrom(card);
     $("#userDetailClose").onclick=close;
-    if($("#detailVerified"))$("#detailVerified").onchange=async e=>{if(!canViewStudents()){e.target.checked=!e.target.checked;return}const value=e.target.checked;try{const batch=writeBatch(db);batch.update(doc(db,"users",user.id),{account_verified:value,updated_at:serverTimestamp()});batch.set(doc(db,"brs_profiles",user.id),brsProfileData({...user,account_verified:value}));await batch.commit();user.account_verified=value;if(user.id===me.uid)profile.account_verified=value;const badge=$("#userDetailVerified");if(badge){badge.classList.toggle("is-verified",value);badge.classList.toggle("is-unverified",!value);badge.textContent=value?"Подтверждён":"Не подтверждён"}renderAdminUsers();toast(value?"Аккаунт подтверждён":"Подтверждение снято")}catch(err){e.target.checked=!value;toast("Не удалось сохранить подтверждение")}};
+    const verify=$("#detailVerified");
+    if(verify)verify.onchange=async()=>{
+      const verified=verify.checked;
+      verify.disabled=true;
+      try{
+        await saveResidentVerification(user,verified);
+        const badge=$("#userDetailVerified");
+        if(verify.isConnected&&badge){
+          badge.classList.toggle("is-verified",verified);
+          badge.classList.toggle("is-unverified",!verified);
+          badge.textContent=verified?"Подтверждён":"Не подтверждён";
+        }
+        renderAdminUsers();
+        toast(verified?"Аккаунт подтверждён":"Подтверждение снято");
+      }catch(error){verify.checked=!verified;toast(error.message||"Не удалось сохранить подтверждение")}
+      finally{verify.disabled=false}
+    };
     if($("#residentBadgeInput"))$("#residentBadgeInput").oninput=e=>{$("#residentBadgePreview").textContent=e.target.value.trim()||"🙂"};
     if($("#clearResidentBadge"))$("#clearResidentBadge").onclick=()=>{$("#residentBadgeInput").value="";$("#residentBadgePreview").textContent="🙂"};
     if($("#saveResidentBadge"))$("#saveResidentBadge").onclick=async()=>{
@@ -3096,6 +3217,10 @@ $$('[data-admin]').forEach(x=>x.onclick=()=>{
 let stopRoleUpdates;
 onAuthStateChanged(auth,async u=>{
   stopRoleUpdates?.();
+  floorQueueVersion++;
+  floorQueue=[];
+  floorQueueLoadedAt=0;
+  $("#floorVerificationAlert").classList.add("hidden");
   if(!u){
     me=profile=null;
     adminUsersCache=[];
@@ -3122,10 +3247,12 @@ onAuthStateChanged(auth,async u=>{
       const latest=snapshot.data();
       if(!latest){signOut(auth);return}
       if(latest.role!==profile?.role||latest.council_position!==profile?.council_position||
-        latest.council_sector!==profile?.council_sector)location.reload();
+        latest.council_sector!==profile?.council_sector||
+        JSON.stringify(latest.council_floors||[])!==JSON.stringify(profile?.council_floors||[]))location.reload();
     },error=>{if(error.code==="permission-denied"&&me?.uid===u.uid)signOut(auth)});
     $("#authView").classList.add('hidden');
     $("#appView").classList.remove('hidden');
+    refreshFloorQueue().catch(error=>console.warn("Floor verification list unavailable:",error));
     renderDates();
     watch();
     await loadBrsSettings();
@@ -3172,6 +3299,8 @@ function switchModule(mod){
   }
 }
 $("#moduleBrand").onclick=()=>$("#moduleMenu").classList.toggle("hidden");$$('[data-module]').forEach(b=>b.onclick=()=>switchModule(b.dataset.module));
+$("#floorVerificationAlert").onclick=e=>openFloorVerification(e.currentTarget);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshFloorQueue().catch(()=>{})});
 $("#accountChip").onclick=(e)=>{e.stopPropagation();$("#moduleMenu").classList.add("hidden");$("#accountMenu").classList.toggle("hidden")};
 $("#accountProfile").onclick=()=>{$("#accountMenu").classList.add("hidden");switchModule("laundry");page("profile")};
 $("#accountCouncilTeam").onclick=e=>{const source=e.currentTarget;openCouncilTeam(source);$("#accountMenu").classList.add("hidden")};
