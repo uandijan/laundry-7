@@ -3915,7 +3915,7 @@ async function openNewEvent(source){
     <textarea id="eventCategories" class="input" rows="3" maxlength="730" placeholder="Одна категория на строку"></textarea>
     <p class="meta">Если оставить поле пустым, будет одна категория «Участник».</p>
     <fieldset class="event-fieldset">
-      <legend>Организаторы</legend><div id="eventOrganizerPicker" class="event-picker"><span class="meta">Загружаем состав сектора…</span></div>
+      <legend>Организаторы</legend><div id="eventOrganizerPicker" class="event-picker"><span class="meta">Загружаем список…</span></div>
     </fieldset>
     <div class="sheet-actions"><button id="eventNewCancel" class="secondary" type="button">Отмена</button>
       <button id="eventPublish" class="primary" type="submit" disabled>Создать</button></div>
@@ -3944,10 +3944,10 @@ async function openNewEvent(source){
     people.sort((a,b)=>Number(b.head)-Number(a.head)||a.name.localeCompare(b.name,"ru"));
     picker.innerHTML=people.length?people.map(person=>`
       <label class="event-organizer-option"><input type="checkbox" value="${esc(person.uid)}" ${person.head?"checked disabled":""}>
-        <span>${esc(person.name||"Без имени")}${person.head?' <small class="meta">· глава сектора</small>':''}</span></label>`).join("")
-      :'<span class="meta">Состав культмасса пока пуст.</span>';
+        <span>${esc(person.name||"Без имени")}${person.head?' <small class="meta">· автор мероприятия</small>':''}</span></label>`).join("")
+      :'<span class="meta">Организаторы не найдены.</span>';
     submit.disabled=!people.some(person=>person.head);
-    if(submit.disabled)status.textContent="Сначала назначьте главу культурно-массового сектора.";
+    if(submit.disabled)status.textContent="Не удалось загрузить данные автора.";
   }catch(error){
     if(status.isConnected)status.textContent=error.message||"Не удалось загрузить состав сектора";
   }
