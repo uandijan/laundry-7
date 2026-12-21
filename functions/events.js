@@ -48,10 +48,12 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
   const deleted = uid => db.doc('deleted_users/' + uid);
   const registration = (id, uid) => registrations.doc(id + '_' + uid);
   const roster = id => registrations.where('eventId', '==', id);
-  const isCultureHead = person => leadsCouncilSector(person) && person.council_sector === 'culture';
-  const canManage = person => hasAdminAccess(person) || isCultureHead(person);
-  const mayManage = person => {
-    if (!canManage(person)) fail('permission-denied', 'У вас нет доступа к управлению мероприятиями.');
+  const canCreate = person => hasAdminAccess(person) || leadsCouncilSector(person);
+  const canManage = (person, uid, event) => hasAdminAccess(person) ||
+    (leadsCouncilSector(person) && event.createdBy === uid);
+  const canOrganize = (person, entry) => person.role === 'student_council' && entry?.kind === 'organizer';
+  const mayFinish = (person, uid, event) => {
+    if (!canManage(person, uid, event)) fail('permission-denied', 'Завершить мероприятие может его автор, администратор или председатель.');
   };
 
   async function actor(reader, uid) {
@@ -78,8 +80,9 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
 
   async function finish(uid, id) {
     await db.runTransaction(async tx => {
-      mayManage(await actor(tx, uid));
+      const operator = await actor(tx, uid);
       const event = await eventFor(tx, id);
+      mayFinish(operator, uid, event);
       if (event.status !== 'open') return;
       const now = Date.now();
       if (now < event.startsAt) fail('failed-precondition', 'Завершить мероприятие можно после его начала.');
@@ -99,8 +102,8 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
     for (let batch = 0; batch < 4; batch++) {
       const result = await db.runTransaction(async tx => {
         const operator = await actor(tx, uid);
-        mayManage(operator);
         const event = await eventFor(tx, id);
+        mayFinish(operator, uid, event);
         if (event.status === 'closed') return {complete: true, count: event.awardedCount};
         let query = roster(id).orderBy(FieldPath.documentId()).limit(awardBatchSize);
         if (event.awardCursor) query = query.startAfter(event.awardCursor);
@@ -152,20 +155,21 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
       return db.runTransaction(async tx => {
         const person = await actor(tx, uid);
         const now = Date.now();
-        const manage = canManage(person);
         if (action === 'list') {
           const [upcoming, recent] = await Promise.all([
             tx.get(events.where('startsAt', '>=', now).orderBy('startsAt').limit(30)),
             tx.get(events.where('startsAt', '<', now).orderBy('startsAt', 'desc').limit(30))
           ]);
-          return {canCreate: isCultureHead(person),
+          return {canCreate: canCreate(person),
             events: [...upcoming.docs, ...recent.docs].map(doc => eventSummary(doc.id, doc.data(), now))};
         }
         if (typeof id !== 'string' || !eventIdPattern.test(id)) fail('invalid-argument', 'Ссылка на мероприятие неверна.');
         const event = await eventFor(tx, id);
         const mine = (await tx.get(registration(id, uid))).data();
-        const canMark = event.status === 'open' && attendanceDay(event, now) && (manage || mine?.kind === 'organizer');
-        const canSeeRoster = manage || (mine?.kind === 'organizer' && attendanceDay(event, now));
+        const manage = canManage(person, uid, event);
+        const organizer = canOrganize(person, mine) && attendanceDay(event, now);
+        const canSeeRoster = manage || organizer;
+        const canMark = event.status === 'open' && attendanceDay(event, now) && canSeeRoster;
         const entries = canSeeRoster ? (await tx.get(roster(id))).docs.map(doc => {
           const {uid, name, room, kind, category, present} = doc.data();
           return {uid, name, room, kind, category, present};
@@ -177,19 +181,26 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
 
     if (action === 'organizers' || action === 'create') {
       return db.runTransaction(async tx => {
-        if (!isCultureHead(await actor(tx, uid)))
-          fail('permission-denied', 'Мероприятия создаёт глава культурно-массового сектора.');
+        const creator = await actor(tx, uid);
+        if (!canCreate(creator))
+          fail('permission-denied', 'Мероприятия создают главы секторов, администратор и председатель.');
         if (action === 'create') {
           if (typeof id !== 'string' || !eventIdPattern.test(id))
             fail('invalid-argument', 'Не удалось создать ссылку на мероприятие.');
-          if ((await tx.get(events.doc(id))).exists) return {id};
+          const existing = await tx.get(events.doc(id));
+          if (existing.exists) {
+            if (existing.get('createdBy') === uid) return {id};
+            fail('already-exists', 'Ссылка уже занята. Откройте новую форму мероприятия.');
+          }
         }
-        const sector = (await tx.get(users.where('council_sector', '==', 'culture'))).docs;
-        const people = sector.filter(doc => doc.get('role') === 'student_council' &&
-          ['head', 'member'].includes(doc.get('council_position')));
-        const head = people.find(doc => doc.get('council_position') === 'head');
+        const organizerQuery = hasAdminAccess(creator) ? users.where('role', '==', 'student_council')
+          : users.where('council_sector', '==', creator.council_sector);
+        const people = (await tx.get(organizerQuery)).docs.filter(doc => doc.id !== uid &&
+          doc.get('role') === 'student_council' && ['head', 'member'].includes(doc.get('council_position')));
+        const candidateList = [{uid, name: creator.name || '', head: true},
+          ...people.map(doc => ({uid: doc.id, name: doc.get('name') || '', head: false}))];
         if (action === 'organizers') {
-          return {people: people.map(doc => ({uid: doc.id, name: doc.get('name') || '', head: doc.id === head?.id}))};
+          return {people: candidateList};
         }
         const title = shortText(input.title, 120), description = shortText(input.description, 2500);
         const startsAt = time(input.startsAt), registrationFrom = time(input.registrationFrom, true);
@@ -203,18 +214,17 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
             !Array.isArray(organizerIds) || organizerIds.length > 450 ||
             organizerIds.some(id => typeof id !== 'string' || !uidPattern.test(id)))
           fail('invalid-argument', 'Проверьте название, описание, даты, категории и организаторов.');
-        if (!head) fail('failed-precondition', 'Сначала назначьте главу культурно-массового сектора.');
-        const selected = [...new Set([head.id, ...organizerIds])];
-        const byId = new Map(people.map(doc => [doc.id, doc]));
+        const selected = [...new Set([uid, ...organizerIds])];
+        const byId = new Map([[uid, creator], ...people.map(doc => [doc.id, doc.data()])]);
         if (selected.some(id => !byId.has(id)))
-          fail('invalid-argument', 'Организаторов можно выбрать из состава культмасса.');
+          fail('invalid-argument', 'Выберите организаторов из доступного состава студсовета.');
         const markers = await tx.getAll(...selected.map(deleted));
         if (markers.some(marker => marker.exists)) fail('failed-precondition', 'Состав сектора изменился. Обновите список.');
         const ref = events.doc(id);
         tx.create(ref, {title, description, startsAt, registrationFrom, registrationUntil,
-          categories: categories.length ? categories : ['Участник'], status: 'open'});
+          categories: categories.length ? categories : ['Участник'], status: 'open', createdBy: uid});
         for (const organizer of selected)
-          tx.create(registration(ref.id, organizer), identify(byId.get(organizer).data(), ref.id, organizer, 'organizer'));
+          tx.create(registration(ref.id, organizer), identify(byId.get(organizer), ref.id, organizer, 'organizer'));
         return {id: ref.id};
       });
     }
@@ -254,7 +264,7 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
         return {joined: true};
       }
 
-      if (!(canManage(person) || mine.get('kind') === 'organizer'))
+      if (!(canManage(person, uid, event) || canOrganize(person, mine.data())))
         fail('permission-denied', 'Явку могут отмечать организаторы.');
       if (event.status !== 'open' || !attendanceDay(event, Date.now()))
         fail('failed-precondition', 'Отметить явку можно в день мероприятия до его завершения.');

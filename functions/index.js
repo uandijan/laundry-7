@@ -69,6 +69,7 @@ async function eraseStudent(uid) {
     cancelled_by: FieldValue.delete()
   });
   await removeMatching('event_registrations', 'uid', uid);
+  await anonymizeMatching('campus_events', 'createdBy', uid, {createdBy: FieldValue.delete()});
   for (const collection of ['brs_transactions', 'brs_audit', 'brs_view']) {
     await removeMatching(collection, 'student_uid', uid);
   }
