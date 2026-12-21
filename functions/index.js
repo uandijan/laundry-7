@@ -8,6 +8,14 @@ initializeApp();
 const db = getFirestore();
 const auth = getAuth();
 
+function isCouncilChair(user) {
+  return user?.role === 'student_council' && user.council_position === 'chair';
+}
+
+function hasAdminAccess(user) {
+  return user?.role === 'admin' || isCouncilChair(user);
+}
+
 async function removeMatching(collection, field, uid) {
   while (true) {
     const snap = await db.collection(collection).where(field, '==', uid).limit(300).get();
@@ -127,13 +135,17 @@ exports.deleteResident = onCall({timeoutSeconds: 540}, async (request) => {
   if (!actor) throw new HttpsError('unauthenticated', 'Войдите в аккаунт.');
   if (typeof uid !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(uid) || uid === actor)
     throw new HttpsError('invalid-argument', 'Неверный аккаунт для удаления.');
-  const actorDoc = await db.doc(`users/${actor}`).get();
-  if (actorDoc.data()?.role !== 'admin')
-    throw new HttpsError('permission-denied', 'Удалять жильцов может только администратор.');
-  const target = await db.doc(`users/${uid}`).get();
-  const marker = await db.doc(`deleted_users/${uid}`).get();
-  if (!target.exists && !marker.exists)
-    throw new HttpsError('not-found', 'Жилец не найден.');
+  const markerRef = db.doc(`deleted_users/${uid}`);
+  await db.runTransaction(async tx => {
+    const [actorDoc, actorDeleted, target, marker] = await tx.getAll(db.doc(`users/${actor}`),
+      db.doc(`deleted_users/${actor}`), db.doc(`users/${uid}`), markerRef);
+    if (actorDeleted.exists || !hasAdminAccess(actorDoc.data()) ||
+        (isCouncilChair(actorDoc.data()) && target.get('role') === 'admin')) {
+      throw new HttpsError('permission-denied', 'Нет права удалить этот аккаунт.');
+    }
+    if (!target.exists && !marker.exists) throw new HttpsError('not-found', 'Жилец не найден.');
+    tx.set(markerRef, {status: 'deleting', updated_at: FieldValue.serverTimestamp()}, {merge: true});
+  });
   try {
     await eraseStudent(uid);
     return {complete: true};
@@ -185,7 +197,7 @@ exports.reserveLaundry = onCall(async request => {
         (other && (await tx.get(db.doc(`deleted_users/${targetUid}`))).exists)) {
       throw new HttpsError('permission-denied', 'Аккаунт недоступен.');
     }
-    const admin = actorData.role === 'admin';
+    const admin = hasAdminAccess(actorData);
     const council = actorData.role === 'student_council';
     if (other && !admin && !(council && actorData.view_students === true)) {
       throw new HttpsError('permission-denied', 'Нет права записывать этого жильца.');
@@ -271,7 +283,7 @@ exports.cancelLaundry = onCall(async request => {
     const profile = await tx.get(db.doc(`users/${actor}`));
     const role = profile.data()?.role;
     if ((await tx.get(db.doc(`deleted_users/${actor}`))).exists ||
-        !(data.uid === actor || role === 'admin' || (role === 'student_council' && data.booked_by === actor))) {
+        !(data.uid === actor || hasAdminAccess(profile.data()) || (role === 'student_council' && data.booked_by === actor))) {
       throw new HttpsError('permission-denied', 'Нет права отменить эту запись.');
     }
     if ((await tx.get(db.doc(`deleted_users/${data.uid}`))).exists) {
@@ -298,7 +310,7 @@ exports.cancelLaundry = onCall(async request => {
 exports.listResidentDirectory = onCall(async request => {
   const uid = laundryActor(request);
   const [actor, deleted] = await db.getAll(db.doc(`users/${uid}`), db.doc(`deleted_users/${uid}`));
-  if (deleted.exists || !(actor.get('role') === 'admin' ||
+  if (deleted.exists || !(hasAdminAccess(actor.data()) ||
       (actor.get('role') === 'student_council' && actor.get('view_students') === true))) {
     throw new HttpsError('permission-denied', 'Нет доступа к базе жильцов.');
   }
@@ -322,7 +334,7 @@ exports.cancelBrsOperation = onCall(async request => {
     const [actor, deleted, entry, audit, view] = await tx.getAll(
       actorRef, db.doc(`deleted_users/${uid}`), publicRef, auditRef, viewRef
     );
-    const admin = actor.get('role') === 'admin';
+    const admin = hasAdminAccess(actor.data());
     if (deleted.exists || !(admin ||
         (actor.get('role') === 'student_council' && actor.get('brs_cancel') === true && audit.get('created_by') === uid))) {
       throw new HttpsError('permission-denied', 'Нет права отменять эту операцию.');
@@ -368,26 +380,27 @@ exports.getCouncilTeam = onCall(async request => {
   return db.runTransaction(async tx => {
     const users = db.collection('users');
     const [actor, deleted] = await tx.getAll(users.doc(uid), db.doc('deleted_users/' + uid));
-    if (deleted.exists || !leadsCouncilSector(actor.data())) {
+    const chair = isCouncilChair(actor.data());
+    if (deleted.exists || !(chair || leadsCouncilSector(actor.data()))) {
       throw new HttpsError('permission-denied', 'Нет доступа к управлению сектором.');
     }
     const sector = actor.get('council_sector');
-    const matches = room
-      ? users.where('room', '==', room)
+    const matches = room ? users.where('room', '==', room)
+      : chair ? users.where('role', '==', 'student_council')
       : users.where('council_sector', '==', sector);
     const list = await tx.get(matches.select(...councilFields));
     return {people: list.docs.filter(record => room
       ? record.get('role') === 'resident'
-      : record.get('role') === 'student_council' && record.get('council_sector') === sector)
+      : record.get('role') === 'student_council' && (chair || record.get('council_sector') === sector))
       .map(record => ({id: record.id, ...record.data()}))};
   }, {readOnly: true});
 });
 
 exports.setCouncilAssignment = onCall(async request => {
   const uid = laundryActor(request);
-  const {targetUid, position, sector = null, floors = []} = request.data || {};
+  const {targetUid, position, sector = null, floors = [], transferChair = false} = request.data || {};
   if (typeof targetUid !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(targetUid) ||
-      !['resident', 'unassigned', 'member', 'head', 'floor_steward'].includes(position)) {
+      !['resident', 'unassigned', 'member', 'head', 'chair', 'floor_steward'].includes(position)) {
     throw new HttpsError('invalid-argument', 'Проверьте назначение.');
   }
   const inSector = position === 'member' || position === 'head';
@@ -409,12 +422,18 @@ exports.setCouncilAssignment = onCall(async request => {
     );
     const actor = actorDoc.data(), target = targetDoc.data();
     const admin = actor?.role === 'admin';
+    const chair = isCouncilChair(actor);
     if (actorDeleted.exists || targetDeleted.exists || !target ||
         !['resident', 'student_council'].includes(target.role)) {
       throw new HttpsError('permission-denied', 'Этот аккаунт недоступен для назначения.');
     }
 
-    if (!admin) {
+    const transferring = chair && position === 'chair' && targetUid !== uid && transferChair === true;
+    if (!admin && ((position === 'chair' && !transferring) || target.council_position === 'chair')) {
+      throw new HttpsError('permission-denied', 'Для смены председателя подтвердите передачу полномочий.');
+    }
+
+    if (!admin && !chair) {
       const appoint = position === 'member' && target.role === 'resident' && sector === actor?.council_sector;
       const remove = position === 'resident' && target.role === 'student_council' &&
         target.council_sector === actor?.council_sector && target.council_position === 'member';
@@ -423,13 +442,16 @@ exports.setCouncilAssignment = onCall(async request => {
       }
     }
 
-    if (admin && (position === 'head' || position === 'floor_steward')) {
+    if ((admin || chair) && ['head', 'chair', 'floor_steward'].includes(position)) {
       // Serialize appointments so concurrent requests share the same seat limits.
       await tx.get(lock);
       const assigned = await tx.get(users.where('council_position', '==', position));
       const others = assigned.docs.filter(record => record.id !== targetUid && record.get('role') === 'student_council');
       if (position === 'head' && others.some(record => record.get('council_sector') === sector)) {
         throw new HttpsError('failed-precondition', 'В секторе уже есть глава. Сначала измените его назначение.');
+      }
+      if (position === 'chair' && others.some(record => !transferring || record.id !== uid)) {
+        throw new HttpsError('failed-precondition', 'Председатель уже назначен.');
       }
       if (position === 'floor_steward' && others.length >= 5) {
         throw new HttpsError('failed-precondition', 'Все пять мест старост уже заняты.');
@@ -447,7 +469,14 @@ exports.setCouncilAssignment = onCall(async request => {
       for (const permission of councilPermissions) changes[permission] = false;
     }
     if (role === 'resident') changes.resident_badge = '';
+    if (transferring) {
+      tx.update(actorDoc.ref, {
+        council_position: null, council_sector: null, council_floors: [],
+        ...Object.fromEntries(councilPermissions.map(permission => [permission, false])),
+        updated_at: FieldValue.serverTimestamp()
+      });
+    }
     tx.update(targetRef, changes);
-    return {assignment};
+    return {assignment, transferred: transferring};
   });
 });
