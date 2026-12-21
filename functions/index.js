@@ -302,7 +302,7 @@ exports.listResidentDirectory = onCall(async request => {
       (actor.get('role') === 'student_council' && actor.get('view_students') === true))) {
     throw new HttpsError('permission-denied', 'Нет доступа к базе жильцов.');
   }
-  const fields = ['name', 'room', 'group', 'account_verified', 'role', 'resident_badge'];
+  const fields = ['name', 'room', 'group', 'account_verified', 'role', 'resident_badge', 'council_position', 'council_sector', 'council_floors'];
   const snapshot = await db.collection('users').select(...fields).get();
   return {residents: snapshot.docs.map(record => ({id: record.id, ...record.data()}))};
 });
@@ -347,5 +347,107 @@ exports.cancelBrsOperation = onCall(async request => {
     if (audit.exists) tx.update(auditRef, privatePatch);
     else tx.create(auditRef, {...entry.data(), ...privatePatch});
     return {complete: true};
+  });
+});
+
+const councilSectors = new Set(['culture', 'info', 'ssb', 'sport', 'sanitary', 'international']);
+const councilFields = ['name', 'room', 'role', 'council_sector', 'council_position', 'council_floors'];
+const councilPermissions = ['brs_access', 'brs_manage', 'brs_cancel', 'view_students', 'view_brs'];
+
+function leadsCouncilSector(person) {
+  return person?.role === 'student_council' && person.council_position === 'head'
+    && councilSectors.has(person.council_sector);
+}
+
+exports.getCouncilTeam = onCall(async request => {
+  const uid = laundryActor(request);
+  const room = request.data?.room;
+  if (room != null && (typeof room !== 'string' || !/^(?:[2-9]|1[0-6])\.[1-5]\.[1-4]$/.test(room))) {
+    throw new HttpsError('invalid-argument', 'Введите точный номер комнаты.');
+  }
+  return db.runTransaction(async tx => {
+    const users = db.collection('users');
+    const [actor, deleted] = await tx.getAll(users.doc(uid), db.doc('deleted_users/' + uid));
+    if (deleted.exists || !leadsCouncilSector(actor.data())) {
+      throw new HttpsError('permission-denied', 'Нет доступа к управлению сектором.');
+    }
+    const sector = actor.get('council_sector');
+    const matches = room
+      ? users.where('room', '==', room)
+      : users.where('council_sector', '==', sector);
+    const list = await tx.get(matches.select(...councilFields));
+    return {people: list.docs.filter(record => room
+      ? record.get('role') === 'resident'
+      : record.get('role') === 'student_council' && record.get('council_sector') === sector)
+      .map(record => ({id: record.id, ...record.data()}))};
+  }, {readOnly: true});
+});
+
+exports.setCouncilAssignment = onCall(async request => {
+  const uid = laundryActor(request);
+  const {targetUid, position, sector = null, floors = []} = request.data || {};
+  if (typeof targetUid !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(targetUid) ||
+      !['resident', 'unassigned', 'member', 'head', 'floor_steward'].includes(position)) {
+    throw new HttpsError('invalid-argument', 'Проверьте назначение.');
+  }
+  const inSector = position === 'member' || position === 'head';
+  if (inSector ? !councilSectors.has(sector) : sector !== null) {
+    throw new HttpsError('invalid-argument', 'Выберите сектор.');
+  }
+  if (!Array.isArray(floors) || floors.length > 15 ||
+      floors.some(floor => !Number.isInteger(floor) || floor < 2 || floor > 16) ||
+      (position === 'floor_steward' ? floors.length === 0 : floors.length !== 0)) {
+    throw new HttpsError('invalid-argument', 'Укажите жилые этажи от 2 до 16.');
+  }
+
+  return db.runTransaction(async tx => {
+    const users = db.collection('users');
+    const targetRef = users.doc(targetUid);
+    const lock = db.doc('council_admin/assignments');
+    const [actorDoc, targetDoc, actorDeleted, targetDeleted] = await tx.getAll(
+      users.doc(uid), targetRef, db.doc('deleted_users/' + uid), db.doc('deleted_users/' + targetUid)
+    );
+    const actor = actorDoc.data(), target = targetDoc.data();
+    const admin = actor?.role === 'admin';
+    if (actorDeleted.exists || targetDeleted.exists || !target ||
+        !['resident', 'student_council'].includes(target.role)) {
+      throw new HttpsError('permission-denied', 'Этот аккаунт недоступен для назначения.');
+    }
+
+    if (!admin) {
+      const appoint = position === 'member' && target.role === 'resident' && sector === actor?.council_sector;
+      const remove = position === 'resident' && target.role === 'student_council' &&
+        target.council_sector === actor?.council_sector && target.council_position === 'member';
+      if (!leadsCouncilSector(actor) || !(appoint || remove)) {
+        throw new HttpsError('permission-denied', 'Можно менять только обычных участников своего сектора.');
+      }
+    }
+
+    if (admin && (position === 'head' || position === 'floor_steward')) {
+      // Serialize appointments so concurrent requests share the same seat limits.
+      await tx.get(lock);
+      const assigned = await tx.get(users.where('council_position', '==', position));
+      const others = assigned.docs.filter(record => record.id !== targetUid && record.get('role') === 'student_council');
+      if (position === 'head' && others.some(record => record.get('council_sector') === sector)) {
+        throw new HttpsError('failed-precondition', 'В секторе уже есть глава. Сначала измените его назначение.');
+      }
+      if (position === 'floor_steward' && others.length >= 5) {
+        throw new HttpsError('failed-precondition', 'Все пять мест старост уже заняты.');
+      }
+      tx.set(lock, {updated_at: FieldValue.serverTimestamp()});
+    }
+
+    const role = position === 'resident' ? 'resident' : 'student_council';
+    const assignment = {
+      role, council_position: ['resident', 'unassigned'].includes(position) ? null : position,
+      council_sector: sector, council_floors: [...new Set(floors)].sort((a,b) => a-b)
+    };
+    const changes = {...assignment, updated_at: FieldValue.serverTimestamp()};
+    if (role !== target.role) {
+      for (const permission of councilPermissions) changes[permission] = false;
+    }
+    if (role === 'resident') changes.resident_badge = '';
+    tx.update(targetRef, changes);
+    return {assignment};
   });
 });
