@@ -484,3 +484,65 @@ exports.setCouncilAssignment = onCall(async request => {
     return {assignment, transferred: transferring};
   });
 });
+
+function stewardFloors(profile) {
+  const floors = profile?.council_floors;
+  return Array.isArray(floors)
+    ? [...new Set(floors.filter(floor => Number.isInteger(floor) && floor >= 2 && floor <= 16))]
+    : [];
+}
+
+function canVerifyOnFloor(actor, resident) {
+  const room = String(resident?.room || '');
+  const match = room.match(/^([2-9]|1[0-6])\.[1-5]\.[1-4]$/);
+  return !!match && resident.role !== 'admin' && stewardFloors(actor).includes(Number(match[1]));
+}
+
+exports.listFloorVerifications = onCall(async request => {
+  const uid = laundryActor(request);
+  return db.runTransaction(async tx => {
+    const users = db.collection('users');
+    const [actor, deleted] = await tx.getAll(users.doc(uid), db.doc('deleted_users/' + uid));
+    if (deleted.exists || !isFloorSteward(actor.data())) {
+      throw new HttpsError('permission-denied', 'Список доступен старостам этажей.');
+    }
+    const floors = stewardFloors(actor.data());
+    const results = await Promise.all(floors.map(floor => {
+      const prefix = floor + '.';
+      return tx.get(users.orderBy('room').startAt(prefix).endAt(prefix + '\uf8ff')
+        .select('name', 'room', 'group', 'role', 'account_verified'));
+    }));
+    const pending = results.flatMap(result => result.docs).filter(record =>
+      record.id !== uid && record.get('account_verified') !== true && canVerifyOnFloor(actor.data(), record.data()));
+    const markers = pending.length
+      ? await tx.getAll(...pending.map(record => db.doc('deleted_users/' + record.id)))
+      : [];
+    return {people: pending.flatMap((record, index) => markers[index].exists ? [] : [{
+      id: record.id, name: record.get('name') || '', room: record.get('room'), group: record.get('group') || ''
+    }])};
+  }, {readOnly: true});
+});
+
+exports.verifyResidentOnFloor = onCall(async request => {
+  const uid = laundryActor(request);
+  const {targetUid, verified} = request.data || {};
+  if (typeof targetUid !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(targetUid) ||
+      targetUid === uid || typeof verified !== 'boolean') {
+    throw new HttpsError('invalid-argument', 'Проверьте выбранный аккаунт.');
+  }
+  return db.runTransaction(async tx => {
+    const targetRef = db.doc('users/' + targetUid);
+    const [actor, resident, actorDeleted, targetDeleted] = await tx.getAll(
+      db.doc('users/' + uid), targetRef, db.doc('deleted_users/' + uid), db.doc('deleted_users/' + targetUid)
+    );
+    if (actorDeleted.exists || targetDeleted.exists || !resident.exists ||
+        !isFloorSteward(actor.data()) || !canVerifyOnFloor(actor.data(), resident.data())) {
+      throw new HttpsError('permission-denied', 'Можно подтверждать аккаунты только на закреплённых этажах.');
+    }
+    tx.update(targetRef, {account_verified: verified, updated_at: FieldValue.serverTimestamp()});
+    tx.set(db.doc('brs_profiles/' + targetUid), {
+      name: resident.get('name') || '', room: resident.get('room'), account_verified: verified
+    });
+    return {verified};
+  });
+});
