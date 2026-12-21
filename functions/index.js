@@ -68,6 +68,7 @@ async function eraseStudent(uid) {
   await anonymizeMatching('booking_history', 'cancelled_by', uid, {
     cancelled_by: FieldValue.delete()
   });
+  await removeMatching('event_registrations', 'uid', uid);
   for (const collection of ['brs_transactions', 'brs_audit', 'brs_view']) {
     await removeMatching(collection, 'student_uid', uid);
   }
@@ -114,6 +115,8 @@ async function eraseStudent(uid) {
   }
   if (!(await db.collection('booking_history').where('cancelled_by', '==', uid).limit(1).get()).empty)
     throw new Error('Remaining booking cancellation author');
+  if (!(await db.collection('event_registrations').where('uid', '==', uid).limit(1).get()).empty)
+    throw new Error('Remaining event registration');
   for (const collection of ['brs_transactions', 'brs_audit', 'brs_view']) {
     if (!(await db.collection(collection).where('student_uid', '==', uid).limit(1).get()).empty)
       throw new Error(`Remaining ${collection} record`);
@@ -554,3 +557,5 @@ exports.verifyResidentOnFloor = onCall(async request => {
     return {verified};
   });
 });
+
+exports.campusEvents = require('./events')({db, authenticate: laundryActor, hasAdminAccess, leadsCouncilSector});
