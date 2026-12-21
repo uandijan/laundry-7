@@ -16,6 +16,10 @@ function hasAdminAccess(user) {
   return user?.role === 'admin' || isCouncilChair(user);
 }
 
+function isFloorSteward(user) {
+  return user?.role === 'student_council' && user.council_position === 'floor_steward';
+}
+
 async function removeMatching(collection, field, uid) {
   while (true) {
     const snap = await db.collection(collection).where(field, '==', uid).limit(300).get();
@@ -199,7 +203,7 @@ exports.reserveLaundry = onCall(async request => {
     }
     const admin = hasAdminAccess(actorData);
     const council = actorData.role === 'student_council';
-    if (other && !admin && !(council && actorData.view_students === true)) {
+    if (other && !admin && !leadsCouncilSector(actorData)) {
       throw new HttpsError('permission-denied', 'Нет права записывать этого жильца.');
     }
     if (!target?.name || !target.room || (other && target.role === 'admin')) {
@@ -311,7 +315,7 @@ exports.listResidentDirectory = onCall(async request => {
   const uid = laundryActor(request);
   const [actor, deleted] = await db.getAll(db.doc(`users/${uid}`), db.doc(`deleted_users/${uid}`));
   if (deleted.exists || !(hasAdminAccess(actor.data()) ||
-      (actor.get('role') === 'student_council' && actor.get('view_students') === true))) {
+      leadsCouncilSector(actor.data()) || isFloorSteward(actor.data()))) {
     throw new HttpsError('permission-denied', 'Нет доступа к базе жильцов.');
   }
   const fields = ['name', 'room', 'group', 'account_verified', 'role', 'resident_badge', 'council_position', 'council_sector', 'council_floors'];
@@ -336,7 +340,7 @@ exports.cancelBrsOperation = onCall(async request => {
     );
     const admin = hasAdminAccess(actor.data());
     if (deleted.exists || !(admin ||
-        (actor.get('role') === 'student_council' && actor.get('brs_cancel') === true && audit.get('created_by') === uid))) {
+        (leadsCouncilSector(actor.data()) && audit.get('created_by') === uid))) {
       throw new HttpsError('permission-denied', 'Нет права отменять эту операцию.');
     }
     const recipient = entry.get('student_uid');
