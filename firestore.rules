@@ -19,15 +19,19 @@ service cloud.firestore {
     }
     function isAdmin() { return signedIn() && hasAdminAccess(userDoc().data); }
     function isCouncil() { return signedIn() && role() == 'student_council'; }
+    function hasCouncilPosition(user, positions) {
+      return user.role == 'student_council' && user.get('council_position', null) in positions;
+    }
     function canViewStudents() {
-      return isAdmin() || (isCouncil() && userDoc().data.get('view_students', false) == true);
+      return signedIn() && (hasAdminAccess(userDoc().data)
+        || hasCouncilPosition(userDoc().data, ['head', 'floor_steward']));
     }
     function canViewBrs() {
-      return isAdmin() || (isCouncil() && userDoc().data.get('view_brs', false) == true);
+      return signedIn() && (hasAdminAccess(userDoc().data)
+        || hasCouncilPosition(userDoc().data, ['head']));
     }
     function hasBrsManage(user) {
-      return hasAdminAccess(user) ||
-        (user.role == 'student_council' && user.get('brs_manage', false) == true);
+      return hasAdminAccess(user) || hasCouncilPosition(user, ['head']);
     }
     function brsManager() {
       return signedIn() && hasBrsManage(userDoc().data);
@@ -68,11 +72,12 @@ service cloud.firestore {
       allow update: if (isAdmin() && (role() == 'admin'
         || (resource.data.role != 'admin' && uid != request.auth.uid))
         && !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['role', 'council_position', 'council_sector', 'council_floors'])) || (
+          .hasAny(['role', 'council_position', 'council_sector', 'council_floors',
+            'brs_access', 'brs_manage', 'brs_cancel', 'view_students', 'view_brs'])) || (
         isCouncil()
         && request.auth.uid != uid
         && resource.data.role != 'admin'
-        && userDoc().data.get('view_students', false) == true
+        && hasCouncilPosition(userDoc().data, ['head', 'floor_steward'])
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['account_verified', 'updated_at'])
         && request.resource.data.account_verified is bool
@@ -183,7 +188,7 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/users/$(resource.data.student_uid));
     }
     match /brs_manager_ops/{managerUid}/items/{txId} {
-      allow read: if signedIn() && (isAdmin() || request.auth.uid == managerUid);
+      allow read: if signedIn() && (isAdmin() || (request.auth.uid == managerUid && brsManager()));
       allow create: if brsManager() && request.auth.uid == managerUid
         && noBrsAuthor(request.resource.data);
       allow update: if false;
