@@ -2406,6 +2406,34 @@ body{background:transparent!important}
 #adminUsers .admin-user-actions{align-self:center;justify-content:center}
 #adminUsers .user-card-role{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin-top:8px}
 #adminUsers .user-card-role .meta{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+#adminUsers .user-card-main,.resident-list-row,.council-team-row>div{overflow-wrap:anywhere}
+#adminUsers .user-card-meta{margin-top:5px}
+.council-team-dialog{
+  display:grid;grid-template-rows:auto minmax(52px,1fr) auto;
+  gap:12px;height:min(75vh,590px);height:min(75dvh,590px)
+}
+.council-team-dialog h2,.council-team-dialog label{margin:0}
+.council-team-list,.council-team-candidates{
+  display:grid;align-content:start;gap:7px;min-width:0;overflow-y:auto;overscroll-behavior:contain
+}
+.council-team-candidates{max-height:min(20vh,150px);max-height:min(20dvh,150px)}
+.council-team-add{
+  display:grid;gap:8px;min-width:0;padding:12px;border-radius:20px;
+  border:1px solid #c5d7e8;background:#f2f8fe
+}
+.council-team-add>label{font-weight:750;color:#234369}
+.council-team-search,.council-team-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px
+}
+.council-team-row,.resident-list-row{
+  padding:10px 11px;border:1px solid #d5e0ec;border-radius:15px;background:#f8fbff
+}
+.council-team-search .input{margin:0;min-width:0;padding-inline:10px}
+.council-team-search .small,.council-team-row .small{width:auto;min-height:44px}
+.council-team-row .council-team-remove{color:#a5364b;border-color:#e6c6ce}
+.council-team-add .meta{margin:0}
+.council-team-add .meta:empty,.council-team-candidates:empty{display:none}
+.council-team-add #councilTeamClose{padding-block:9px}
 .top-account-actions{display:flex;align-items:center;gap:6px;min-width:0}
 .floor-verification-alert{
   flex:0 0 40px;width:40px;height:40px;padding:0;display:grid;place-items:center;
@@ -2850,20 +2878,32 @@ async function openCouncilTeam(source) {
   const sector=profile.council_sector;
   const getTeam=httpsCallable(functions,"getCouncilTeam");
   $("#modal").classList.remove("hidden");
-  $("#sheet").innerHTML=`<h2>${chair?"Состав студсовета":councilSectorNames[sector]}</h2><div id="councilTeamList"></div>
-    <label for="councilFindRoom">Добавить по номеру комнаты</label>
-    <div class="sheet-actions"><input class="input" id="councilFindRoom" placeholder="14.2.1">
-    <button id="councilFind" class="secondary">Найти</button></div>
-    <div id="councilCandidates"></div><p class="meta" id="councilTeamStatus" role="status"></p>
-    <button id="councilTeamClose" class="secondary">Закрыть</button>`;
+  $("#sheet").innerHTML=`<div class="council-team-dialog">
+    <h2>${chair?"Состав студсовета":councilSectorNames[sector]}</h2>
+    <div id="councilTeamList" class="council-team-list" tabindex="0" role="region" aria-label="Участники">
+      <div class="loader">Загружаем участников…</div>
+    </div>
+    <form id="councilTeamSearch" class="council-team-add">
+      <label for="councilFindResident">Добавить участника</label>
+      <div class="council-team-search">
+        <input class="input" id="councilFindResident" type="search" placeholder="ФИО или комната" autocomplete="off" required>
+        <button id="councilFind" class="secondary small" type="submit">Найти</button>
+      </div>
+      <div id="councilCandidates" class="council-team-candidates" tabindex="0" role="region" aria-label="Результаты поиска"></div>
+      <p class="meta" id="councilTeamStatus" role="status"></p>
+      <button id="councilTeamClose" class="secondary" type="button">Закрыть</button>
+    </form>
+  </div>`;
   animateSheetFrom(source);
   const team=$("#councilTeamList"), candidates=$("#councilCandidates"), status=$("#councilTeamStatus");
-  async function renderList(box,people,adding) {
+  let directory;
+  const normalizeName=value=>String(value||"").toLowerCase().replaceAll("ё","е");
+  function renderList(box,people,adding) {
     if(!box.isConnected)return;
     const rows=[...people].sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ru"));
-    box.innerHTML=rows.length?rows.map((person,i)=>`<div class="brs-selected-person"><div>
+    box.innerHTML=rows.length?rows.map((person,i)=>`<div class="council-team-row"><div>
       <b>${esc(person.name||"Без имени")}</b><div class="meta">${esc(person.room||"")}${chair&&!adding?" · "+esc(councilLabel(person)):""}</div></div>
-      ${(chair?person.council_position!=="chair":adding||person.council_position==="member")?`<button type="button" class="small" data-council-row="${i}">${chair?"Назначение":adding?"Добавить":"Убрать"}</button>`:""}</div>`).join("")
+      ${(chair?person.council_position!=="chair":adding||person.council_position==="member")?`<button type="button" class="secondary small ${!chair&&!adding?"council-team-remove":""}" data-council-row="${i}">${chair?"Назначение":adding?"Добавить":"Убрать"}</button>`:""}</div>`).join("")
       :`<p class="muted">${adding?"Жильцов для назначения не найдено":"В секторе пока нет участников"}</p>`;
     box.querySelectorAll("[data-council-row]").forEach(button=>button.onclick=async()=>{
       const person=rows[Number(button.dataset.councilRow)];
@@ -2873,6 +2913,7 @@ async function openCouncilTeam(source) {
       status.textContent="";
       try{
         await changeCouncil({targetUid:person.id,position:adding?"member":"resident",sector:adding?sector:null});
+        directory=undefined;
         if(adding)candidates.innerHTML="";
         await refresh();
         if(status.isConnected)status.textContent=adding?"Участник добавлен":"Участник убран из сектора";
@@ -2880,18 +2921,33 @@ async function openCouncilTeam(source) {
       finally{button.disabled=false}
     });
   }
-  async function refresh(){const {data}=await getTeam();await renderList(team,data.people,false)}
+  async function refresh(){const {data}=await getTeam();renderList(team,data.people,false)}
   $("#councilTeamClose").onclick=close;
-  $("#councilFind").onclick=async event=>{
-    const room=$("#councilFindRoom").value.trim(), button=event.currentTarget;
-    if(!validRoom(room)){status.textContent="Введите точный номер комнаты";return}
+  const button=$("#councilFind"), input=$("#councilFindResident");
+  $("#councilTeamSearch").onsubmit=async event=>{
+    event.preventDefault();
+    const query=input.value.trim();
+    if(!query||button.disabled)return;
     button.disabled=true;
+    candidates.innerHTML="";
     status.textContent="";
-    try{const {data}=await getTeam({room});await renderList(candidates,data.people,true)}
+    try{
+      if(/^\d/.test(query)){
+        if(!validRoom(query)){status.textContent="Введите точный номер комнаты";return}
+        const {data}=await getTeam({room:query});
+        renderList(candidates,data.people,true);
+      }else{
+        const words=normalizeName(query).split(/\s+/);
+        directory??=await readResidentDirectory();
+        renderList(candidates,directory.filter(person=>
+          person.role==="resident"&&words.every(word=>normalizeName(person.name).includes(word))
+        ),true);
+      }
+    }
     catch(e){if(status.isConnected)status.textContent=e.message||"Не удалось найти жильцов"}
     finally{button.disabled=false}
   };
-  try{await refresh()}catch(e){if(status.isConnected)status.textContent=e.message||"Не удалось загрузить состав"}
+  try{await refresh()}catch(e){if(team.isConnected)team.textContent=e.message||"Не удалось загрузить состав"}
 }
 
 
@@ -2941,8 +2997,8 @@ async function saveResidentVerification(user,verified) {
 async function openFloorVerification(source) {
   if(!isFloorSteward())return;
   $("#modal").classList.remove("hidden");
-  $("#sheet").innerHTML=`<h2>Подтверждение жильцов</h2>
-    <p class="muted">На закреплённых за вами этажах есть неподтверждённые аккаунты. Проверьте данные жильца перед подтверждением.</p>
+  $("#sheet").innerHTML=`<h2>Неподтверждённые жильцы</h2>
+    <p class="muted">Подтвердить аккаунты можно в базе жильцов.</p>
     <div id="floorVerificationList" class="brs-list"></div>
     <p id="floorVerificationStatus" class="meta" role="status"></p>
     <button id="closeFloorVerification" class="secondary" type="button">Закрыть</button>`;
@@ -2953,23 +3009,11 @@ async function openFloorVerification(source) {
     if(!list.isConnected)return;
     const people=[...floorQueue].sort((a,b)=>a.room.localeCompare(b.room,"ru",{numeric:true})||
       a.name.localeCompare(b.name,"ru"));
-    list.innerHTML=people.length?people.map((user,index)=>`<div class="brs-selected-person"><div>
+    list.innerHTML=people.length?people.map(user=>`<div class="resident-list-row">
       <b>${esc(user.name||"Без имени")}</b>
       <div class="meta">Комната ${esc(user.room)} · Группа ${esc(user.group||"—")}</div>
-      </div><button type="button" class="small" data-floor-confirm="${index}">Подтвердить</button></div>`).join("")
+      </div>`).join("")
       :'<div class="glass empty">Неподтверждённых аккаунтов на ваших этажах нет</div>';
-    list.querySelectorAll("[data-floor-confirm]").forEach(button=>button.onclick=async()=>{
-      button.disabled=true;
-      status.textContent="";
-      try {
-        await saveResidentVerification(people[Number(button.dataset.floorConfirm)],true);
-        draw();
-        if(status.isConnected)status.textContent="Аккаунт подтверждён";
-      } catch(error) {
-        if(status.isConnected)status.textContent=error.message||"Не удалось подтвердить аккаунт";
-        button.disabled=false;
-      }
-    });
   }
   draw();
   try{await refreshFloorQueue();draw()}
@@ -3015,7 +3059,11 @@ function renderAdminUsers(){
       <div class="glass item admin-user user-card-clickable" data-user-card="${u.id}">
         <div class="user-card-main">
           <span class="verification-badge ${u.account_verified===true?"is-verified":"is-unverified"}">${u.account_verified===true?"Подтверждён":"Не подтверждён"}</span>
-          <div class="item-title">${esc(u.name||"Без имени")}</div>
+          <div class="item-title">${esc(u.name||"Без имени")}${u.id!==me.uid&&u.resident_badge?` <span class="resident-badge-inline">${esc(u.resident_badge)}</span>`:""}</div>
+          <div class="meta user-card-meta">
+            Комната ${esc(u.room||"—")} · Группа ${esc(u.group||"—")}
+            ${hasAdminAccess()||Object.hasOwn(u,"phone")?`<br>${esc(u.phone||"—")}${u.email?" · "+esc(u.email):""}`:""}
+          </div>
           <div class="user-card-role">
             <span class="user-role-badge role-${esc(u.role||"resident")}">${esc(role(u.role))}</span>
             ${u.role==="student_council"?`<span class="meta">${esc(u.council_position?councilLabel(u):"Без назначения")}</span>`:""}
@@ -3039,6 +3087,7 @@ function renderAdminUsers(){
     if(e.target.closest("select,button")) return;
     const user=adminUsersCache.find(u=>u.id===card.dataset.userCard);
     if(!user) return;
+    const showContacts=hasAdminAccess()||Object.hasOwn(user,"phone");
 
     $("#modal").classList.remove("hidden");
     $("#modal").classList.add("user-detail-mode");
@@ -3059,7 +3108,7 @@ function renderAdminUsers(){
       <div class="user-detail-grid">
         <div class="user-detail-field"><span>Комната</span><b>${esc(user.room||"—")}</b></div>
         <div class="user-detail-field"><span>Группа</span><b>${esc(user.group||"—")}</b></div>
-        ${hasAdminAccess()?`<div class="user-detail-field"><span>Телефон</span><b>${esc(user.phone||"—")}</b></div><div class="user-detail-field full"><span>Почта</span><b>${esc(user.email||"—")}</b></div>`:""}
+        ${showContacts?`<div class="user-detail-field"><span>Телефон</span><b>${esc(user.phone||"—")}</b></div><div class="user-detail-field full"><span>Почта</span><b>${esc(user.email||"—")}</b></div>`:""}
         <div class="user-detail-field full"><span>Роль</span><b>${esc(councilLabel(user))}</b></div>
       </div>
       ${hasAdminAccess()&&user.role==="student_council"&&user.id!==me.uid?`<div class="glass badge-editor">
@@ -3073,8 +3122,8 @@ function renderAdminUsers(){
       ${hasAdminAccess()&&user.role==="student_council"?`<div class="glass badge-editor"><b>Права по должности</b><div class="meta">${esc(councilAccessLabel(user))}</div></div>`:""}
 
       <div class="user-detail-actions">
-        ${hasAdminAccess()&&user.phone?`<a class="secondary user-action-link" href="tel:${esc(user.phone)}">Позвонить</a>`:""}
-        ${hasAdminAccess()&&user.email?`<a class="secondary user-action-link" href="mailto:${esc(user.email)}">Написать</a>`:""}
+        ${showContacts&&user.phone?`<a class="secondary user-action-link" href="tel:${esc(user.phone)}">Позвонить</a>`:""}
+        ${showContacts&&user.email?`<a class="secondary user-action-link" href="mailto:${esc(user.email)}">Написать</a>`:""}
       </div>`;
     animateSheetFrom(card);
     $("#userDetailClose").onclick=close;
@@ -3137,12 +3186,12 @@ $$("[data-delete-user]").forEach(btn=>btn.onclick=()=>{
   if($("#adminNext"))$("#adminNext").onclick=()=>{adminUsersPage++;renderAdminUsers();window.scrollTo(0,0)};
 }
 
-async function readResidentDirectory(){
+async function readResidentDirectory(includeContacts=false){
   if(hasAdminAccess()){
     const snapshot=await getDocs(collection(db,"users"));
     return snapshot.docs.map(record=>({id:record.id,...record.data()}));
   }
-  const {data}=await httpsCallable(functions,"listResidentDirectory")();
+  const {data}=await httpsCallable(functions,"listResidentDirectory")({includeContacts});
   return data.residents;
 }
 
@@ -3151,7 +3200,7 @@ async function adminUsers(){
   $("#adminUsers").innerHTML='<div class="loader">Загружаем…</div>';
   adminUsersPage=0;
   try{
-    adminUsersCache=(await readResidentDirectory()).sort((a,b)=>(a.name||"").localeCompare(b.name||"","ru"));
+    adminUsersCache=(await readResidentDirectory(true)).sort((a,b)=>(a.name||"").localeCompare(b.name||"","ru"));
     renderAdminUsers();
   }catch(e){
     $("#adminUsers").innerHTML='<div class="glass empty">Не удалось загрузить пользователей</div>';
