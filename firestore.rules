@@ -13,7 +13,11 @@ service cloud.firestore {
       return signedIn() && userDoc().data.role is string
         ? userDoc().data.role : 'resident';
     }
-    function isAdmin() { return signedIn() && role() == 'admin'; }
+    function hasAdminAccess(user) {
+      return user.role == 'admin' || (user.role == 'student_council'
+        && user.get('council_position', null) == 'chair');
+    }
+    function isAdmin() { return signedIn() && hasAdminAccess(userDoc().data); }
     function isCouncil() { return signedIn() && role() == 'student_council'; }
     function canViewStudents() {
       return isAdmin() || (isCouncil() && userDoc().data.get('view_students', false) == true);
@@ -22,7 +26,7 @@ service cloud.firestore {
       return isAdmin() || (isCouncil() && userDoc().data.get('view_brs', false) == true);
     }
     function hasBrsManage(user) {
-      return user.role == 'admin' ||
+      return hasAdminAccess(user) ||
         (user.role == 'student_council' && user.get('brs_manage', false) == true);
     }
     function brsManager() {
@@ -61,8 +65,10 @@ service cloud.firestore {
         ])
         && validRoom(request.resource.data.room)
         && !exists(/databases/$(database)/documents/deleted_users/$(uid));
-      allow update: if (isAdmin() && !request.resource.data.diff(resource.data).affectedKeys()
-        .hasAny(['role', 'council_position', 'council_sector', 'council_floors'])) || (
+      allow update: if (isAdmin() && (role() == 'admin'
+        || (resource.data.role != 'admin' && uid != request.auth.uid))
+        && !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['role', 'council_position', 'council_sector', 'council_floors'])) || (
         isCouncil()
         && request.auth.uid != uid
         && resource.data.role != 'admin'
