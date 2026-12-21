@@ -314,13 +314,21 @@ exports.cancelLaundry = onCall(async request => {
 exports.listResidentDirectory = onCall(async request => {
   const uid = laundryActor(request);
   const [actor, deleted] = await db.getAll(db.doc(`users/${uid}`), db.doc(`deleted_users/${uid}`));
-  if (deleted.exists || !(hasAdminAccess(actor.data()) ||
-      leadsCouncilSector(actor.data()) || isFloorSteward(actor.data()))) {
+  const person = actor.data();
+  const admin = hasAdminAccess(person), head = leadsCouncilSector(person), steward = isFloorSteward(person);
+  if (deleted.exists || !(admin || head || steward)) {
     throw new HttpsError('permission-denied', 'Нет доступа к базе жильцов.');
   }
   const fields = ['name', 'room', 'group', 'account_verified', 'role', 'resident_badge', 'council_position', 'council_sector', 'council_floors'];
+  const includeContacts = request.data?.includeContacts === true;
+  if (includeContacts) fields.push('phone', 'email');
   const snapshot = await db.collection('users').select(...fields).get();
-  return {residents: snapshot.docs.map(record => ({id: record.id, ...record.data()}))};
+  return {residents: snapshot.docs.map(record => {
+    const {phone, email, ...resident} = record.data();
+    const canSeeContacts = includeContacts && (admin || (head && resident.role !== 'admin') ||
+      (steward && canVerifyOnFloor(person, resident)));
+    return {id: record.id, ...resident, ...(canSeeContacts ? {phone: phone || '', email: email || ''} : {})};
+  })};
 });
 
 exports.cancelBrsOperation = onCall(async request => {
