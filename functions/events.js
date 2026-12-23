@@ -1,7 +1,10 @@
 const {onCall, HttpsError} = require('firebase-functions/v2/https');
 const {FieldPath, FieldValue} = require('firebase-admin/firestore');
 
-const slots = ['organizer', 'participant'];
+const awardSlots = ['organizer', 'participant'];
+const slots = [...awardSlots, 'noShow'];
+const noShowPoints = 10;
+const withdrawalWindowMs = 24 * 60 * 60 * 1000;
 const eventIdPattern = /^[A-Za-z0-9]{20}$/;
 const uidPattern = /^[A-Za-z0-9_-]{1,128}$/;
 const moscowDate = new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Moscow', dateStyle: 'short'});
@@ -34,6 +37,16 @@ function canRegister(event, now) {
     (event.registrationUntil == null || now < event.registrationUntil);
 }
 
+function withdrawalDeadline(event) {
+  return event.startsAt - withdrawalWindowMs;
+}
+
+function awardSlot(entry) {
+  if (entry.kind === 'organizer') return 'organizer';
+  if (entry.present === true) return 'participant';
+  return entry.acceptedNoShowTerms === true ? 'noShow' : null;
+}
+
 function eventSummary(id, event, now) {
   const {title, description, startsAt, registrationFrom, registrationUntil, categories, status} = event;
   return {id, title, description, startsAt, registrationFrom, registrationUntil, categories, status,
@@ -51,7 +64,7 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
   const canCreate = person => hasAdminAccess(person) || leadsCouncilSector(person);
   const canManage = (person, uid, event) => hasAdminAccess(person) ||
     (leadsCouncilSector(person) && event.createdBy === uid);
-  const canOrganize = (person, entry) => person.role === 'student_council' && entry?.kind === 'organizer';
+  const canOrganize = entry => entry?.kind === 'organizer';
   const mayFinish = (person, uid, event) => {
     if (!canManage(person, uid, event)) fail('permission-denied', 'Завершить мероприятие может его автор, администратор или председатель.');
   };
@@ -73,9 +86,10 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
       present: false, registeredAt: FieldValue.serverTimestamp()};
   }
 
-  function validTemplate(reason) {
-    return reason && reason.type === 'credit' && reason.active !== false &&
-      Number.isSafeInteger(reason.default_points) && reason.default_points > 0;
+  function validTemplate(reason, slot) {
+    if (!reason || reason.active === false) return false;
+    if (slot === 'noShow') return reason.type === 'debit' && reason.default_points === noShowPoints;
+    return reason.type === 'credit' && Number.isSafeInteger(reason.default_points) && reason.default_points > 0;
   }
 
   async function finish(uid, id) {
@@ -83,18 +97,28 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
       const operator = await actor(tx, uid);
       const event = await eventFor(tx, id);
       mayFinish(operator, uid, event);
+      if (event.status === 'deleting') fail('failed-precondition', 'Мероприятие удаляется.');
       if (event.status !== 'open') return;
       const now = Date.now();
       if (now < event.startsAt) fail('failed-precondition', 'Завершить мероприятие можно после его начала.');
       const rules = (await tx.get(bindings)).data() || {};
-      if (!slots.every(slot => typeof rules[slot] === 'string' && rules[slot]))
+      if (!awardSlots.every(slot => typeof rules[slot] === 'string' && rules[slot]))
         fail('failed-precondition', 'Администратору нужно назначить оба шаблона автоматизации в БРС.');
-      const templates = await tx.getAll(...slots.map(slot => db.doc('brs_reasons/' + rules[slot])));
-      if (!templates.every(template => validTemplate(template.data())))
-        fail('failed-precondition', 'Проверьте оба шаблона БРС. Нужны активные шаблоны начисления с целым числом баллов.');
-      const awards = Object.fromEntries(templates.map((template, index) => [slots[index], {
-        id: template.id, name: template.get('name') || 'Мероприятие', points: template.get('default_points')
-      }]));
+      const activeSlots = [...awardSlots];
+      const consented = await tx.get(roster(id).where('acceptedNoShowTerms', '==', true).where('present', '==', false).limit(1));
+      if (!consented.empty) {
+        if (!rules.noShow) fail('failed-precondition', 'Назначьте в БРС шаблон списания 10 баллов за неявку.');
+        activeSlots.push('noShow');
+      }
+      const templates = await tx.getAll(...activeSlots.map(slot => db.doc('brs_reasons/' + rules[slot])));
+      const awards = Object.fromEntries(templates.map((template, index) => {
+        const slot = activeSlots[index];
+        if (!validTemplate(template.data(), slot)) fail('failed-precondition', slot === 'noShow'
+          ? 'Для неявки нужен активный шаблон списания 10 баллов.'
+          : 'Проверьте активные шаблоны начисления за организацию и участие.');
+        const points = slot === 'noShow' ? -noShowPoints : template.get('default_points');
+        return [slot, {id: template.id, name: template.get('name') || 'Мероприятие', points}];
+      }));
       // Freeze the roster and the award settings before the first payment.
       tx.update(events.doc(id), {status: 'awarding', awards, awardedAt: now, awardedCount: 0, awardCursor: null});
     });
@@ -105,10 +129,11 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
         const event = await eventFor(tx, id);
         mayFinish(operator, uid, event);
         if (event.status === 'closed') return {complete: true, count: event.awardedCount};
+        if (event.status !== 'awarding') fail('failed-precondition', 'Мероприятие недоступно для начисления.');
         let query = roster(id).orderBy(FieldPath.documentId()).limit(awardBatchSize);
         if (event.awardCursor) query = query.startAfter(event.awardCursor);
         const page = await tx.get(query);
-        const recipients = page.docs.filter(doc => doc.get('kind') === 'organizer' || doc.get('present') === true);
+        const recipients = page.docs.filter(doc => event.awards[awardSlot(doc.data())]);
         const profiles = recipients.length ? await tx.getAll(...recipients.flatMap(doc => {
           const recipient = doc.get('uid');
           return [users.doc(recipient), deleted(recipient)];
@@ -118,7 +143,7 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
         recipients.forEach((registrationDoc, index) => {
           const student = profiles[index * 2];
           if (!student.exists || profiles[index * 2 + 1].exists) return;
-          const award = event.awards[registrationDoc.get('kind')];
+          const award = event.awards[awardSlot(registrationDoc.data())];
           const operationId = db.collection('brs_transactions').doc().id;
           const visible = {
             student_uid: student.id, student_name: student.get('name') || '', student_room: student.get('room') || '',
@@ -146,6 +171,33 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
     return {complete: false};
   }
 
+  async function deleteEvent(uid, id) {
+    const ref = events.doc(id);
+    const exists = await db.runTransaction(async tx => {
+      if (!hasAdminAccess(await actor(tx, uid)))
+        fail('permission-denied', 'Удалять мероприятия могут администратор и председатель.');
+      const event = await tx.get(ref);
+      if (!event.exists) return false;
+      if (event.get('status') === 'deleting') return true;
+      if (event.get('status') !== 'closed')
+        fail('failed-precondition', 'Удалить можно только завершённое мероприятие.');
+      tx.update(ref, {status: 'deleting'});
+      return true;
+    });
+    if (!exists) return {deleted: true};
+
+    while (true) {
+      const complete = await db.runTransaction(async tx => {
+        if ((await tx.get(ref)).get('status') !== 'deleting') return true;
+        const page = await tx.get(roster(id).limit(200));
+        for (const entry of page.docs) tx.delete(entry.ref);
+        if (page.size < 200) tx.delete(ref);
+        return page.size < 200;
+      });
+      if (complete) return {deleted: true};
+    }
+  }
+
   return onCall({timeoutSeconds: 180}, async request => {
     const uid = authenticate(request);
     const input = request.data || {};
@@ -161,13 +213,17 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
             tx.get(events.where('startsAt', '<', now).orderBy('startsAt', 'desc').limit(30))
           ]);
           return {canCreate: canCreate(person),
-            events: [...upcoming.docs, ...recent.docs].map(doc => eventSummary(doc.id, doc.data(), now))};
+            events: [...upcoming.docs, ...recent.docs]
+              .filter(doc => doc.get('status') !== 'deleting' || hasAdminAccess(person))
+              .map(doc => eventSummary(doc.id, doc.data(), now))};
         }
         if (typeof id !== 'string' || !eventIdPattern.test(id)) fail('invalid-argument', 'Ссылка на мероприятие неверна.');
         const event = await eventFor(tx, id);
+        const admin = hasAdminAccess(person);
+        if (event.status === 'deleting' && !admin) fail('not-found', 'Мероприятие не найдено.');
         const mine = (await tx.get(registration(id, uid))).data();
         const manage = canManage(person, uid, event);
-        const organizer = canOrganize(person, mine) && attendanceDay(event, now);
+        const organizer = canOrganize(mine) && attendanceDay(event, now);
         const canSeeRoster = manage || organizer;
         const canMark = event.status === 'open' && attendanceDay(event, now) && canSeeRoster;
         const entries = canSeeRoster ? (await tx.get(roster(id))).docs.map(doc => {
@@ -175,11 +231,16 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
           return {uid, name, room, kind, category, present};
         }) : [];
         return {event: eventSummary(id, event, now), mine: mine ? {kind: mine.kind, category: mine.category, present: mine.present} : null,
-          manage, canSeeRoster, canMark, canFinish: manage && event.status !== 'closed' && now >= event.startsAt, entries};
+          manage, canSeeRoster, canMark,
+          canFinish: manage && ['open', 'awarding'].includes(event.status) && now >= event.startsAt,
+          canDelete: admin && ['closed', 'deleting'].includes(event.status),
+          withdrawUntil: event.status === 'open' && mine?.kind === 'participant' && now <= withdrawalDeadline(event)
+            ? withdrawalDeadline(event) : null,
+          entries};
       }, {readOnly: true});
     }
 
-    if (action === 'organizers' || action === 'create') {
+    if (['organizers', 'organizerDirectory', 'create'].includes(action)) {
       return db.runTransaction(async tx => {
         const creator = await actor(tx, uid);
         if (!canCreate(creator))
@@ -193,14 +254,15 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
             fail('already-exists', 'Ссылка уже занята. Откройте новую форму мероприятия.');
           }
         }
-        const organizerQuery = hasAdminAccess(creator) ? users.where('role', '==', 'student_council')
-          : users.where('council_sector', '==', creator.council_sector);
-        const people = (await tx.get(organizerQuery)).docs.filter(doc => doc.id !== uid &&
-          doc.get('role') === 'student_council' && ['head', 'member'].includes(doc.get('council_position')));
-        const candidateList = [{uid, name: creator.name || '', head: true},
-          ...people.map(doc => ({uid: doc.id, name: doc.get('name') || '', head: false}))];
-        if (action === 'organizers') {
-          return {people: candidateList};
+        if (action !== 'create') {
+          let candidates = users;
+          if (action === 'organizers') candidates = hasAdminAccess(creator)
+            ? users.where('role', '==', 'student_council')
+            : users.where('council_sector', '==', creator.council_sector);
+          const people = (await tx.get(candidates.select('name', 'room', 'role'))).docs
+            .filter(doc => doc.id !== uid && ['resident', 'student_council', 'admin'].includes(doc.get('role')))
+            .map(doc => ({uid: doc.id, name: doc.get('name') || '', room: doc.get('room') || ''}));
+          return {people: [{uid, name: creator.name || '', head: true}, ...people]};
         }
         const title = shortText(input.title, 120), description = shortText(input.description, 2500);
         const startsAt = time(input.startsAt), registrationFrom = time(input.registrationFrom, true);
@@ -215,16 +277,18 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
             organizerIds.some(id => typeof id !== 'string' || !uidPattern.test(id)))
           fail('invalid-argument', 'Проверьте название, описание, даты, категории и организаторов.');
         const selected = [...new Set([uid, ...organizerIds])];
-        const byId = new Map([[uid, creator], ...people.map(doc => [doc.id, doc.data()])]);
-        if (selected.some(id => !byId.has(id)))
-          fail('invalid-argument', 'Выберите организаторов из доступного состава студсовета.');
-        const markers = await tx.getAll(...selected.map(deleted));
-        if (markers.some(marker => marker.exists)) fail('failed-precondition', 'Состав сектора изменился. Обновите список.');
+        const records = await tx.getAll(...selected.flatMap(person => [users.doc(person), deleted(person)]));
+        const people = selected.map((person, index) => {
+          const profile = records[index * 2].data();
+          if (!['resident', 'student_council', 'admin'].includes(profile?.role) || records[index * 2 + 1].exists)
+            fail('failed-precondition', 'Один из организаторов недоступен. Обновите список.');
+          return profile;
+        });
         const ref = events.doc(id);
         tx.create(ref, {title, description, startsAt, registrationFrom, registrationUntil,
           categories: categories.length ? categories : ['Участник'], status: 'open', createdBy: uid});
-        for (const organizer of selected)
-          tx.create(registration(ref.id, organizer), identify(byId.get(organizer), ref.id, organizer, 'organizer'));
+        selected.forEach((organizer, index) =>
+          tx.create(registration(ref.id, organizer), identify(people[index], ref.id, organizer, 'organizer')));
         return {id: ref.id};
       });
     }
@@ -238,8 +302,9 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
         if (typeof reasonId !== 'string' || !uidPattern.test(reasonId) || !['', ...slots].includes(slot))
           fail('invalid-argument', 'Выберите шаблон и вид автоматизации.');
         const reason = await tx.get(db.doc('brs_reasons/' + reasonId));
-        if (!reason.exists || (slot && !validTemplate(reason.data())))
-          fail('failed-precondition', 'Выберите активный шаблон начисления с целым числом баллов.');
+        if (!reason.exists || (slot && !validTemplate(reason.data(), slot)))
+          fail('failed-precondition', slot === 'noShow' ? 'Выберите активный шаблон списания 10 баллов.'
+            : 'Выберите активный шаблон начисления с целым числом баллов.');
         const next = Object.fromEntries(slots.filter(key => current[key] && current[key] !== reasonId).map(key => [key, current[key]]));
         if (slot) next[slot] = reasonId;
         tx.set(bindings, next);
@@ -247,9 +312,11 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
       });
     }
 
-    if (!['join', 'attendance', 'finish'].includes(action) || typeof id !== 'string' || !eventIdPattern.test(id))
+    if (!['join', 'withdraw', 'attendance', 'finish', 'delete'].includes(action) ||
+        typeof id !== 'string' || !eventIdPattern.test(id))
       fail('invalid-argument', 'Неизвестное действие или неверная ссылка.');
     if (action === 'finish') return finish(uid, id);
+    if (action === 'delete') return deleteEvent(uid, id);
 
     return db.runTransaction(async tx => {
       const person = await actor(tx, uid);
@@ -258,13 +325,23 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
       if (action === 'join') {
         if (mine.exists) return {joined: true};
         if (!canRegister(event, Date.now())) fail('failed-precondition', 'Запись на мероприятие сейчас закрыта.');
+        if (input.acceptedNoShowTerms !== true)
+          fail('failed-precondition', 'Подтвердите условия участия. При необходимости обновите страницу.');
         const category = event.categories.length === 1 ? event.categories[0] : input.category;
         if (!event.categories.includes(category)) fail('invalid-argument', 'Выберите категорию участия.');
-        tx.create(mine.ref, identify(person, id, uid, 'participant', category));
+        tx.create(mine.ref, {...identify(person, id, uid, 'participant', category), acceptedNoShowTerms: true});
         return {joined: true};
       }
 
-      if (!(canManage(person, uid, event) || canOrganize(person, mine.data())))
+      if (action === 'withdraw') {
+        if (!mine.exists) return {withdrawn: true};
+        if (mine.get('kind') !== 'participant' || event.status !== 'open' || Date.now() > withdrawalDeadline(event))
+          fail('failed-precondition', 'Отказаться можно не позднее чем за сутки до начала.');
+        tx.delete(mine.ref);
+        return {withdrawn: true};
+      }
+
+      if (!(canManage(person, uid, event) || canOrganize(mine.data())))
         fail('permission-denied', 'Явку могут отмечать организаторы.');
       if (event.status !== 'open' || !attendanceDay(event, Date.now()))
         fail('failed-precondition', 'Отметить явку можно в день мероприятия до его завершения.');
