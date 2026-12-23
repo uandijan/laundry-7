@@ -3708,6 +3708,7 @@ const eventDateFormatter=new Intl.DateTimeFormat("ru-RU",{
 const eventDate=ms=>eventDateFormatter.format(ms);
 const eventParam=()=>new URL(location.href).searchParams.get("event");
 let eventScreenVersion=0;
+let eventWithdrawalTimer;
 
 async function callEvent(action,data={}){
   const response=await httpsCallable(functions,"campusEvents",{timeout:180000})({action,...data});
@@ -3722,6 +3723,7 @@ function eventLink(id){
 }
 
 function eventStatus(event){
+  if(event.status==="deleting")return "Удаляется";
   if(event.status==="closed")return "Завершено";
   if(event.status==="awarding")return "Подводим итоги";
   if(event.registrationOpen)return "Запись открыта";
@@ -3732,12 +3734,14 @@ function leaveEvents(){
   const page=$("#eventsPage");
   if(page.classList.contains("hidden"))return;
   eventScreenVersion++;
+  clearTimeout(eventWithdrawalTimer);
   page.classList.add("hidden");
   if(eventParam())history.replaceState(history.state,"",eventLink(null));
 }
 
 async function renderEvents(id=null){
   const version=++eventScreenVersion, root=$("#eventsContent");
+  clearTimeout(eventWithdrawalTimer);
   history.replaceState(history.state,"",eventLink(id));
   root.innerHTML='<div class="glass empty" role="status">Загружаем мероприятия…</div>';
   try{
@@ -3773,7 +3777,7 @@ async function renderEvents(id=null){
   }
 }
 
-function renderEventDetail({event,mine,manage,canSeeRoster,canMark,canFinish,entries}){
+function renderEventDetail({event,mine,manage,canSeeRoster,canMark,canFinish,canDelete,withdrawUntil,entries}){
   const root=$("#eventsContent"), id=event.id;
   const participants=entries.filter(item=>item.kind==="participant");
   const organizers=entries.filter(item=>item.kind==="organizer");
@@ -3787,7 +3791,9 @@ function renderEventDetail({event,mine,manage,canSeeRoster,canMark,canFinish,ent
       ${mine?`<p class="event-membership">${mine.kind==="organizer"?"Вы в числе организаторов":`Вы записаны · ${esc(mine.category)}${mine.present?" · Явка подтверждена":""}`}</p>`:""}
       <div class="event-actions">
         ${!mine&&event.registrationOpen?'<button id="eventJoin" class="primary" type="button">Участвовать</button>':""}
+        ${withdrawUntil!=null?'<button id="eventWithdraw" class="secondary" type="button">Отказаться от участия</button>':""}
         <button id="eventInvite" class="secondary" type="button">Приглашение</button>
+        ${canDelete?'<button id="eventDelete" class="secondary danger" type="button">Удалить мероприятие</button>':""}
       </div>
       <input id="eventShareLink" class="input hidden" aria-label="Ссылка на мероприятие" readonly>
       <p id="eventMessage" class="event-message" role="status"></p>
@@ -3823,29 +3829,45 @@ function renderEventDetail({event,mine,manage,canSeeRoster,canMark,canFinish,ent
   };
   if($("#eventJoin"))$("#eventJoin").onclick=click=>{
     const button=click.currentTarget;
-    if(event.categories.length===1){
-      eventAction(button,$("#eventMessage"),async()=>{await callEvent("join",{id});await renderEvents(id)});
-      return;
-    }
     $("#modal").classList.remove("hidden");
     $("#sheet").innerHTML=`<form id="eventJoinForm" class="event-form">
-      <h2>В какой роли участвуете?</h2>
-      <label for="eventCategoryPick">Категория</label>
-      <select class="input" id="eventCategoryPick">${event.categories.map((name,index)=>`<option value="${index}">${esc(name)}</option>`).join("")}</select>
+      <h2>Подтвердите участие</h2>
+      <p>Если вы запишетесь и не придёте, спишется 10 баллов. Отказаться можно не позднее чем за сутки до начала мероприятия.</p>
+      ${event.categories.length>1?`<label for="eventCategoryPick">Категория</label>
+      <select class="input" id="eventCategoryPick">${event.categories.map((name,index)=>`<option value="${index}">${esc(name)}</option>`).join("")}</select>`:""}
       <div class="sheet-actions"><button type="button" class="secondary" id="cancelEventJoin">Отмена</button><button type="submit" class="primary">Записаться</button></div>
       <p id="eventJoinMessage" class="event-message" role="status"></p></form>`;
     animateSheetFrom(button);
     $("#cancelEventJoin").onclick=close;
     $("#eventJoinForm").onsubmit=submit=>{
       submit.preventDefault();
-      const category=event.categories[Number($("#eventCategoryPick").value)];
+      const category=event.categories[Number($("#eventCategoryPick")?.value||0)];
       eventAction(submit.submitter||$("#eventJoinForm [type=submit]"),$("#eventJoinMessage"),async()=>{
-        await callEvent("join",{id,category});
+        await callEvent("join",{id,category,acceptedNoShowTerms:true});
         close();
         await renderEvents(id);
       });
     };
   };
+  const withdraw=$("#eventWithdraw");
+  if(withdraw){
+    const hideAfterDeadline=()=>{
+      if(!withdraw.isConnected)return;
+      const remaining=withdrawUntil-Date.now();
+      if(remaining<=0){withdraw.remove();return}
+      eventWithdrawalTimer=setTimeout(hideAfterDeadline,Math.min(remaining,2147483647));
+    };
+    hideAfterDeadline();
+    withdraw.onclick=()=>openEventConfirmation(withdraw,{
+      title:"Отказаться от участия?", description:"Ваша запись будет удалена, штрафа не будет.",
+      confirm:"Отказаться", action:"withdraw", id, next:id
+    });
+  }
+  const remove=$("#eventDelete");
+  if(remove)remove.onclick=()=>openEventConfirmation(remove,{
+    title:"Удалить мероприятие?", description:"Карточка и записи участников исчезнут из истории мероприятий. Начисления и списания останутся в БРС.",
+    confirm:"Удалить", action:"delete", id, next:null
+  });
   if(!canSeeRoster)return;
   const count=$("#eventAttendanceCount"), message=$("#eventRosterMessage");
   const updateCount=()=>count.textContent=`Записались: ${participants.length} · Явка: ${participants.filter(item=>item.present).length}`;
@@ -3871,7 +3893,7 @@ function renderEventDetail({event,mine,manage,canSeeRoster,canMark,canFinish,ent
   if(finish)finish.onclick=()=>{
     $("#modal").classList.remove("hidden");
     $("#sheet").innerHTML=`<h2>${event.status==="awarding"?"Продолжить начисление?":"Завершить мероприятие?"}</h2>
-      <p class="muted">Баллы получат организаторы и участники с подтверждённой явкой.</p>
+      <p class="muted">Баллы получат организаторы и участники с подтверждённой явкой. У записавшихся, которые приняли условия и не пришли, спишется 10 баллов.</p>
       <div class="sheet-actions"><button id="eventFinishCancel" class="secondary" type="button">Назад</button>
         <button id="eventFinishConfirm" class="primary" type="button">Начислить</button></div>
       <p id="eventFinishMessage" class="event-message" role="status"></p>`;
@@ -3886,6 +3908,21 @@ function renderEventDetail({event,mine,manage,canSeeRoster,canMark,canFinish,ent
       toast(result.complete?`Баллы начислены: ${result.count}`:"Часть баллов начислена. Продолжите со страницы мероприятия.");
     });
   };
+}
+
+function openEventConfirmation(source,{title,description,confirm,action,id,next}){
+  $("#modal").classList.remove("hidden");
+  $("#sheet").innerHTML=`<h2>${esc(title)}</h2><p class="muted">${esc(description)}</p>
+    <div class="sheet-actions"><button id="eventActionCancel" class="secondary" type="button">Назад</button>
+      <button id="eventActionConfirm" class="primary" type="button">${esc(confirm)}</button></div>
+    <p id="eventActionMessage" class="event-message" role="status"></p>`;
+  animateSheetFrom(source);
+  $("#eventActionCancel").onclick=close;
+  $("#eventActionConfirm").onclick=event=>eventAction(event.currentTarget,$("#eventActionMessage"),async()=>{
+    await callEvent(action,{id});
+    close();
+    await renderEvents(next);
+  });
 }
 
 async function eventAction(button,status,work){
@@ -3915,21 +3952,27 @@ async function openNewEvent(source){
     <textarea id="eventCategories" class="input" rows="3" maxlength="730" placeholder="Одна категория на строку"></textarea>
     <p class="meta">Если оставить поле пустым, будет одна категория «Участник».</p>
     <fieldset class="event-fieldset">
-      <legend>Организаторы</legend><div id="eventOrganizerPicker" class="event-picker"><span class="meta">Загружаем список…</span></div>
+      <legend>Организаторы</legend>
+      <details id="eventOrganizerDetails">
+        <summary id="eventOrganizerSummary">Добавить организаторов</summary>
+        <input id="eventOrganizerSearch" class="input" type="search" aria-label="Поиск организатора" placeholder="Имя или комната">
+        <div id="eventOrganizerPicker" class="event-picker" aria-live="polite"></div>
+      </details>
     </fieldset>
     <div class="sheet-actions"><button id="eventNewCancel" class="secondary" type="button">Отмена</button>
-      <button id="eventPublish" class="primary" type="submit" disabled>Создать</button></div>
+      <button id="eventPublish" class="primary" type="submit">Создать</button></div>
     <p id="eventCreateMessage" class="event-message" role="status"></p>
   </form>`;
   animateSheetFrom(source);
   const form=$("#newEventForm"), picker=$("#eventOrganizerPicker"), status=$("#eventCreateMessage"), submit=$("#eventPublish");
   const eventId=crypto.randomUUID().replaceAll("-","").slice(0,20);
+  const selected=new Map(), peopleById=new Map();
   $("#eventNewCancel").onclick=close;
   form.onsubmit=event=>{
     event.preventDefault();
     eventAction(submit,status,async()=>{
       const categories=$("#eventCategories").value.split("\n").map(line=>line.trim()).filter(Boolean);
-      const organizers=[...picker.querySelectorAll("input:checked:not(:disabled)")].map(input=>input.value);
+      const organizers=[...selected.keys()];
       const {id}=await callEvent("create",{
         id:eventId,title:$("#eventTitle").value,description:$("#eventDescription").value,startsAt:$("#eventStartsAt").value,
         registrationFrom:$("#eventFrom").value,registrationUntil:$("#eventUntil").value,categories,organizers
@@ -3938,29 +3981,55 @@ async function openNewEvent(source){
       await renderEvents(id);
     });
   };
-  try{
-    const {people}=await callEvent("organizers");
-    if(!form.isConnected)return;
-    people.sort((a,b)=>Number(b.head)-Number(a.head)||a.name.localeCompare(b.name,"ru"));
-    picker.innerHTML=people.length?people.map(person=>`
-      <label class="event-organizer-option"><input type="checkbox" value="${esc(person.uid)}" ${person.head?"checked disabled":""}>
-        <span>${esc(person.name||"Без имени")}${person.head?' <small class="meta">· автор мероприятия</small>':''}</span></label>`).join("")
-      :'<span class="meta">Организаторы не найдены.</span>';
-    submit.disabled=!people.some(person=>person.head);
-    if(submit.disabled)status.textContent="Не удалось загрузить данные автора.";
-  }catch(error){
-    if(status.isConnected)status.textContent=error.message||"Не удалось загрузить состав сектора";
+  const details=$("#eventOrganizerDetails"), search=$("#eventOrganizerSearch"), summary=$("#eventOrganizerSummary");
+  let suggestions, directory, requestVersion=0;
+  const normalize=value=>String(value||"").toLowerCase().replaceAll("ё","е");
+  const updateSummary=()=>summary.textContent=selected.size
+    ? `Добавить организаторов · выбрано ${selected.size}` : "Добавить организаторов";
+  async function renderPicker(){
+    const version=++requestVersion, query=normalize(search.value).trim();
+    try{
+      picker.textContent="Загружаем список…";
+      if(query.length>=2)directory??=callEvent("organizerDirectory").catch(error=>{directory=null;throw error});
+      else suggestions??=callEvent("organizers").catch(error=>{suggestions=null;throw error});
+      const {people}=await (query.length>=2?directory:suggestions);
+      if(!form.isConnected||requestVersion!==version)return;
+      const words=query.split(/\s+/);
+      const matches=people.filter(person=>!query||words.every(word=>normalize(`${person.name} ${person.room||""}`).includes(word)));
+      const rows=[...new Map([...selected.values(),...matches.slice(0,60)].map(person=>[person.uid,person])).values()];
+      peopleById.clear();
+      for(const person of rows)peopleById.set(person.uid,person);
+      picker.innerHTML=rows.length?rows.map(person=>`
+        <label class="event-organizer-option"><input type="checkbox" value="${esc(person.uid)}"
+          ${person.head?"checked disabled":selected.has(person.uid)?"checked":""}>
+          <span>${esc(person.name||"Без имени")}${person.head?' <small class="meta">· автор мероприятия</small>'
+            :person.room?` <small class="meta">· ${esc(person.room)}</small>`:""}</span></label>`).join("")
+        :'<p class="meta">Организаторы не найдены.</p>';
+      if(matches.length>60)picker.insertAdjacentHTML("beforeend",'<p class="meta">Уточните поиск, чтобы увидеть больше результатов.</p>');
+    }catch(error){
+      if(form.isConnected&&requestVersion===version)picker.textContent=error.message||"Не удалось загрузить список";
+    }
   }
+  details.ontoggle=()=>{if(details.open)renderPicker()};
+  search.oninput=renderPicker;
+  picker.onchange=event=>{
+    const checkbox=event.target, person=peopleById.get(checkbox.value);
+    if(!person||person.head)return;
+    if(checkbox.checked)selected.set(person.uid,person);
+    else selected.delete(person.uid);
+    updateSummary();
+  };
 }
 
 async function eventAutomationDialog(reason){
   $("#sheet").innerHTML=`<form id="eventAutomationForm" class="event-form">
     <h2>Автоматизация</h2><p class="muted">${esc(reason.name)}</p>
-    <label for="eventAutomationSlot">Начисление за мероприятие</label>
+    <label for="eventAutomationSlot">Автоматизация мероприятий</label>
     <select id="eventAutomationSlot" class="input" disabled>
       <option value="">Без автоматизации</option>
-      <option value="organizer">Организация мероприятия</option>
-      <option value="participant">Участие в мероприятии</option>
+      ${reason.type==="debit"
+        ? '<option value="noShow">Отказ от участия в мероприятии</option>'
+        : '<option value="organizer">Организация мероприятия</option><option value="participant">Участие в мероприятии</option>'}
     </select>
     <p id="eventAutomationHint" class="meta"></p>
     <div class="sheet-actions"><button id="eventAutomationBack" class="secondary" type="button">Назад</button>
@@ -3977,7 +4046,9 @@ async function eventAutomationDialog(reason){
     select.disabled=submit.disabled=false;
     const updateHint=()=>{
       const previous=slots[select.value];
-      hint.textContent=previous&&previous!==reason.id?"Этот слот уже занят. При сохранении выбранный шаблон его заменит.":"Шаблон по-прежнему можно использовать для ручных начислений.";
+      hint.textContent=previous&&previous!==reason.id?"Этот слот уже занят. При сохранении выбранный шаблон его заменит."
+        :select.value==="noShow"?"Списывает 10 баллов при неявке после подтверждённой записи."
+        :"Шаблон по-прежнему можно использовать для операций вручную.";
     };
     select.onchange=updateHint;
     updateHint();
