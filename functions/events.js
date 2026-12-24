@@ -208,14 +208,16 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
         const person = await actor(tx, uid);
         const now = Date.now();
         if (action === 'list') {
-          const [upcoming, recent] = await Promise.all([
+          const [upcoming, recent, mine] = await Promise.all([
             tx.get(events.where('startsAt', '>=', now).orderBy('startsAt').limit(30)),
-            tx.get(events.where('startsAt', '<', now).orderBy('startsAt', 'desc').limit(30))
+            tx.get(events.where('startsAt', '<', now).orderBy('startsAt', 'desc').limit(30)),
+            tx.get(registrations.where('uid', '==', uid).select('eventId', 'kind'))
           ]);
+          const membership = new Map(mine.docs.map(doc => [doc.get('eventId'), doc.get('kind')]));
           return {canCreate: canCreate(person),
             events: [...upcoming.docs, ...recent.docs]
               .filter(doc => doc.get('status') !== 'deleting' || hasAdminAccess(person))
-              .map(doc => eventSummary(doc.id, doc.data(), now))};
+              .map(doc => ({...eventSummary(doc.id, doc.data(), now), membership: membership.get(doc.id) || null}))};
         }
         if (typeof id !== 'string' || !eventIdPattern.test(id)) fail('invalid-argument', 'Ссылка на мероприятие неверна.');
         const event = await eventFor(tx, id);
