@@ -2243,7 +2243,8 @@ button:focus-visible{outline:2px solid #1687ff;outline-offset:3px}
 .admin-pager button:disabled,.rating-pager button:disabled{opacity:.4}
 
 /* Keep the same readable glass density on Android, whose earlier rules are more specific. */
-html.is-android :is(.glass,.schedule-card,.date-chip,#myBookings .item,#profilePage .card,#adminPage .item,.admin-search-wrap,.stat-card,.bottom,.user-chip,#editProfile,#logout){
+html.is-android :is(.glass,.schedule-card,#myBookings .item,#profilePage .card,#adminPage .item,.admin-search-wrap,.stat-card,.bottom,.user-chip,#editProfile,#logout),
+html.is-android .date-chip:not(.active){
   background:linear-gradient(145deg,rgba(252,254,255,.93),rgba(237,247,253,.88))!important;
   border-color:rgba(255,255,255,.97)!important;
 }
@@ -2383,6 +2384,22 @@ body{background:transparent!important}
 #modal.user-detail-mode .brs-permission-box .brs-switch-row:last-child{border-bottom:0!important}
 #modal.user-detail-mode .brs-permission-box .brs-switch-row b{color:#183957;font-weight:820}
 #modal.user-detail-mode .brs-permission-box .brs-switch-row .meta{color:#60758a!important}
+#sheet .reason-switches{
+  padding:0 14px!important;
+}
+#sheet .reason-switches .brs-switch-row{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:13px 0!important;
+  margin:0!important;
+}
+#sheet .reason-switches .brs-switch-row + .brs-switch-row{
+  border-top:1px solid #d7e2ec!important;
+}
+#sheet .reason-switches .ios-switch{flex:none}
+#reasonAutomation{margin-top:14px!important}
 /* The score must remain legible over the history sheet and the dorm photo. */
 #modal.rating-history-mode #sheet{background:linear-gradient(145deg,#f7fbff,#e9f2fa)!important;border-color:#fff!important}
 #modal.rating-history-mode .brs-rating-profile-head{
@@ -4065,7 +4082,7 @@ async function eventAutomationDialog(reason){
   }
 }
 
-function reasonDialog(r=null){const editing=!!r;$("#modal").classList.remove("hidden");$("#sheet").innerHTML=`<h2>${editing?'Изменить основание':'Новое основание'}</h2><label>Название</label><input id="reasonName" class="input" value="${esc(r?.name||'')}"><label>Тип</label><select id="reasonType" class="input"><option value="credit" ${r?.type==='credit'?'selected':''}>Начисление</option><option value="debit" ${r?.type==='debit'?'selected':''}>Списание</option></select><label>Баллы по умолчанию</label><input id="reasonPoints" class="input" type="number" min="1" step="1" value="${r?Math.abs(Number(r.default_points||0)):''}"><label>Категория</label><input id="reasonCategory" class="input" placeholder="Например, порядок" value="${esc(r?.category||'')}"><div class="brs-permission-box"><div class="brs-switch-row"><div><b>Разрешить изменять количество баллов</b><div class="meta">Управляющий сможет изменить стандартное значение при операции</div></div><label class="ios-switch"><input id="reasonCustom" type="checkbox" ${r?.allow_custom_points===true?'checked':''}><span></span></label></div><div class="brs-switch-row"><div><b>Основание активно</b><div class="meta">Выключенное основание не показывается при новых операциях</div></div><label class="ios-switch"><input id="reasonActive" type="checkbox" ${r?.active===false?'':'checked'}><span></span></label></div></div>${editing?'<button id="reasonAutomation" class="secondary event-back" type="button">Автоматизация</button>':""}<div class="sheet-actions"><button id="reasonCancel" class="secondary">Без изменений</button><button id="reasonSave" class="primary">${editing?'Подтвердить изменения':'Сохранить'}</button></div>`;$("#reasonCancel").onclick=close;if(editing)$("#reasonAutomation").onclick=()=>eventAutomationDialog(r);$("#reasonSave").onclick=async()=>{const name=$("#reasonName").value.trim(),pts=Math.abs(Number($("#reasonPoints").value||0));if(!name||!pts)return toast("Заполните название и баллы");const btn=$("#reasonSave");btn.disabled=true;btn.textContent=editing?'Подтверждаем…':'Сохраняем…';try{const data={name,type:$("#reasonType").value,default_points:pts,category:$("#reasonCategory").value.trim(),allow_custom_points:$("#reasonCustom").checked,active:$("#reasonActive").checked,updated_at:serverTimestamp()};if(editing)await updateDoc(doc(db,"brs_reasons",r.id),data);else{const ref=doc(collection(db,"brs_reasons"));await setDoc(ref,{...data,created_at:serverTimestamp()})}close();toast(editing?"Изменения сохранены":"Основание добавлено");renderBrsManage()}catch(e){btn.disabled=false;btn.textContent=editing?'Подтвердить изменения':'Сохранить';toast("Не удалось сохранить основание")}}}
+function reasonDialog(r=null){const editing=!!r;$("#modal").classList.remove("hidden");$("#sheet").innerHTML=`<h2>${editing?'Изменить основание':'Новое основание'}</h2><label>Название</label><input id="reasonName" class="input" value="${esc(r?.name||'')}"><label>Тип</label><select id="reasonType" class="input"><option value="credit" ${r?.type==='credit'?'selected':''}>Начисление</option><option value="debit" ${r?.type==='debit'?'selected':''}>Списание</option></select><label>Баллы по умолчанию</label><input id="reasonPoints" class="input" type="number" min="1" step="1" value="${r?Math.abs(Number(r.default_points||0)):''}"><label>Категория</label><input id="reasonCategory" class="input" placeholder="Например, порядок" value="${esc(r?.category||'')}"><div class="brs-permission-box reason-switches"><div class="brs-switch-row"><div><b>Разрешить изменять количество баллов</b><div class="meta">Управляющий сможет изменить стандартное значение при операции</div></div><label class="ios-switch"><input id="reasonCustom" type="checkbox" ${r?.allow_custom_points===true?'checked':''}><span></span></label></div><div class="brs-switch-row"><div><b>Основание активно</b><div class="meta">Выключенное основание не показывается при новых операциях</div></div><label class="ios-switch"><input id="reasonActive" type="checkbox" ${r?.active===false?'':'checked'}><span></span></label></div></div>${editing?'<button id="reasonAutomation" class="secondary event-back" type="button">Автоматизация</button>':""}<div class="sheet-actions"><button id="reasonCancel" class="secondary">Без изменений</button><button id="reasonSave" class="primary">${editing?'Подтвердить изменения':'Сохранить'}</button></div>`;$("#reasonCancel").onclick=close;if(editing)$("#reasonAutomation").onclick=()=>eventAutomationDialog(r);$("#reasonSave").onclick=async()=>{const name=$("#reasonName").value.trim(),pts=Math.abs(Number($("#reasonPoints").value||0));if(!name||!pts)return toast("Заполните название и баллы");const btn=$("#reasonSave");btn.disabled=true;btn.textContent=editing?'Подтверждаем…':'Сохраняем…';try{const data={name,type:$("#reasonType").value,default_points:pts,category:$("#reasonCategory").value.trim(),allow_custom_points:$("#reasonCustom").checked,active:$("#reasonActive").checked,updated_at:serverTimestamp()};if(editing)await updateDoc(doc(db,"brs_reasons",r.id),data);else{const ref=doc(collection(db,"brs_reasons"));await setDoc(ref,{...data,created_at:serverTimestamp()})}close();toast(editing?"Изменения сохранены":"Основание добавлено");renderBrsManage()}catch(e){btn.disabled=false;btn.textContent=editing?'Подтвердить изменения':'Сохранить';toast("Не удалось сохранить основание")}}}
 
 
 
