@@ -203,10 +203,25 @@ module.exports = function createEvents({db, authenticate, hasAdminAccess, leadsC
     const input = request.data || {};
     const {action, id} = input;
 
-    if (action === 'list' || action === 'details') {
+    if (['home', 'list', 'details'].includes(action)) {
       return db.runTransaction(async tx => {
         const person = await actor(tx, uid);
         const now = Date.now();
+        if (action === 'home') {
+          // Events may only be finished or deleted after their start.
+          const upcoming = events.where('startsAt', '>=', now).orderBy('startsAt');
+          const preview = await tx.get(upcoming.limit(2));
+          if (preview.empty) return {feature: null, remaining: 0};
+          const nearest = preview.docs[0];
+          const [mine, total] = await Promise.all([
+            tx.get(registration(nearest.id, uid)),
+            preview.size > 1 ? tx.get(upcoming.count()) : null
+          ]);
+          return {
+            feature: {...eventSummary(nearest.id, nearest.data(), now), membership: mine.get('kind') || null},
+            remaining: total ? total.data().count - 1 : 0
+          };
+        }
         if (action === 'list') {
           const [upcoming, recent, mine] = await Promise.all([
             tx.get(events.where('startsAt', '>=', now).orderBy('startsAt').limit(30)),
