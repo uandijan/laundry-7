@@ -2473,14 +2473,18 @@ body.module-laundry #bottom,body.module-laundry:not(.is-admin) #bottom{grid-temp
 .events-heading .small,.event-back{width:auto;min-height:44px}
 .events-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
 #eventsContent .event-card,#eventsContent .event-panel{border-radius:24px;padding:clamp(14px,4vw,24px);min-width:0}
-.event-card{display:grid;align-content:start;justify-items:start;gap:9px;text-align:left;color:#163858;cursor:pointer}
+.event-card{display:flex;flex-direction:column;gap:10px;text-align:left;color:#163858}
+.event-card-link{display:block;width:100%;padding:0;text-align:left;color:inherit;background:none;border:0;cursor:pointer}
+.event-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.event-card-footer{margin-top:auto;padding-top:8px;display:grid;place-items:start;gap:6px}
+.event-card-footer .primary{min-height:44px}
 .event-card strong{font-size:1.13rem;line-height:1.25;overflow-wrap:anywhere;width:100%}
 .event-card time,.event-panel time{font-size:.84rem;font-weight:650;color:#46617b}
 .event-status{display:inline-block;width:fit-content;max-width:100%;border-radius:999px;padding:5px 9px;color:#425870;background:#e6edf5;font-size:.78rem;font-weight:750;overflow-wrap:anywhere}
 .event-status.is-open{color:#174f79;background:#dceffc}
 .event-panel{margin-bottom:12px;color:#152e4c;overflow-wrap:anywhere}
 .event-panel h1{font-size:clamp(1.45rem,6vw,2.2rem);line-height:1.15;margin:7px 0 12px}
-.event-description{white-space:pre-wrap;line-height:1.5;margin:0 0 12px}
+.event-description{white-space:pre-wrap;line-height:1.5;margin:12px 0}
 .event-membership{color:#15476d;font-weight:750;margin:12px 0 0}
 .event-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin-top:12px}
 .event-back{margin-bottom:10px!important}
@@ -2502,7 +2506,23 @@ body.module-laundry #bottom,body.module-laundry:not(.is-admin) #bottom{grid-temp
 .event-picker{max-height:160px;overflow:auto;overscroll-behavior:contain}
 .event-organizer-option{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:8px;padding:8px 2px;margin:0!important}
 .event-organizer-option input{width:17px;height:17px;margin:0;accent-color:#21699e}
-.event-card:focus-visible,.event-panel button:focus-visible,.event-form button:focus-visible{outline:2px solid #286399;outline-offset:2px}
+.event-card button:focus-visible,.event-panel button:focus-visible,.event-form button:focus-visible{outline:2px solid #286399;outline-offset:2px}
+.brs-tx-top,.rating-history-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px}
+.brs-tx-top>div:first-child,.rating-history-top>div:first-child{min-width:0;overflow-wrap:anywhere}
+.brs-tx-top .brs-points,.rating-history-points{
+  min-width:0;text-align:right;font-size:clamp(20px,4vw,27px);line-height:1.15;
+  white-space:nowrap;font-variant-numeric:tabular-nums
+}
+.rating-history-points.pos,.brs-tx-top .brs-points.pos{color:#176548}
+.rating-history-points.neg,.brs-tx-top .brs-points.neg{color:#a5364b}
+.brs-tx-date{margin-top:5px}
+.brs-tx-comment,.rating-history-comment{margin-top:7px;overflow-wrap:anywhere;white-space:pre-wrap}
+.sheet:has(> .scrolling-sheet-form){display:flex;flex-direction:column;overflow:hidden}
+.scrolling-sheet-form{display:flex;flex-direction:column;min-height:0;gap:12px}
+.scrolling-sheet-form>h2{margin:0}
+.sheet-form-body{min-height:0;overflow:auto;overscroll-behavior:contain}
+.scrolling-sheet-form>.sheet-actions{flex:none;margin:0;padding-top:10px;border-top:1px solid #d5e0eb}
+.scrolling-sheet-form>.event-message{margin:0;flex:none}
 </style>
 </head>
 <body class="auth-pending">
@@ -2692,16 +2712,36 @@ function saveMultipleBookings() {
     return {date, h: +h, m: +m};
   }).filter(slot => slot.date === selectedDate && !cutoff(slot.date, slot.h));
   if (!slots.length) return toast('Нет доступных выбранных слотов');
-  $("#modal").classList.remove('hidden');
-  $("#sheet").innerHTML = '<h2>Забронировать несколько?</h2><p class="muted">Будет создано записей: ' + slots.length + '</p><div class="sheet-actions"><button id="multiNo" class="secondary">Отмена</button><button id="multiYes" class="primary">Забронировать</button></div>';
-  $("#multiNo").onclick = close;
-  $("#multiYes").onclick = event => submitLaundry(slots, me.uid, event.currentTarget, () => {
+  const details=`${fmt(slots[0].date)} · записей: ${slots.length}`;
+  const canForOther=slots.every(slot=>canBookForOther(slot.date));
+  const confirm=(target,onBack)=>{
+    $("#sheet").innerHTML=`<h2>Подтвердите бронирование</h2><p class="muted">${esc(details)}</p>
+      <div class="selected-resident"><b>${esc(target.name||"Без имени")}</b><div class="meta">Комната ${esc(target.room||"—")}</div></div>
+      <div class="sheet-actions"><button id="multiNo" class="secondary" type="button">${canForOther?"Назад":"Отмена"}</button>
+      <button id="multiYes" class="primary" type="button">Забронировать</button></div>`;
+    $("#multiNo").onclick=onBack;
+    $("#multiYes").onclick=event=>submitLaundry(slots,target.id,event.currentTarget,()=>{
     multiSelected.clear();
     multiMode = false;
     if (visibleLaundrySlots) renderSchedule(visibleLaundrySlots);
     updateMultiUi();
     toast('Забронировано: ' + slots.length);
-  });
+    });
+  };
+  const selectResident=()=>openLaundryResidentPicker(details,choose,target=>confirm(target,selectResident));
+  const choose=()=>{
+    $("#sheet").innerHTML=`<h2>Кого записываем?</h2><p class="muted">${esc(details)}</p>
+      <div class="choice-grid"><button id="multiSelf" class="choice-card" type="button">Себя</button>
+      <button id="multiOther" class="choice-card" type="button">Жильца</button></div>
+      <button id="multiCancel" class="secondary" type="button">Отмена</button>`;
+    $("#multiSelf").onclick=()=>confirm({id:me.uid,name:profile.name,room:profile.room},choose);
+    $("#multiOther").onclick=selectResident;
+    $("#multiCancel").onclick=close;
+  };
+  $("#modal").classList.remove('hidden');
+  if(canForOther)choose();
+  else confirm({id:me.uid,name:profile.name,room:profile.room},close);
+  animateSheetFrom($("#multiConfirm"));
 }
 function saveBooking(date, h, m, target, button) {
   return submitLaundry([{date, h, m}], target.id, button, () => {
@@ -2711,14 +2751,35 @@ function saveBooking(date, h, m, target, button) {
 function ownBookingDialog(date,h,m){
   $('#sheet').innerHTML=`<h2>Бронирование</h2><p class="muted">Машина №${m} · ${fmt(date)}</p><div style="padding:14px;border-radius:18px;background:rgba(255,255,255,.5)"><b>${pad(h)}:00 — ${pad(h+1)}:00</b><br><small>${esc(profile.name)}, комната ${esc(profile.room)}</small></div><div class="sheet-actions"><button id="cCancel" class="secondary">Отмена</button><button id="cSave" class="primary">Забронировать</button></div>`;$('#cCancel').onclick=close;$('#cSave').onclick=()=>saveBooking(date,h,m,{id:me.uid,name:profile.name,room:profile.room,phone:profile.phone,email:profile.email||me.email||''},$('#cSave'));
 }
-async function residentPicker(date,h,m){
-  $('#sheet').innerHTML=`<h2>Записать жильца</h2><p class="muted">Машина №${m} · ${fmt(date)} · ${pad(h)}:00–${pad(h+1)}:00</p><label>Найти жильца</label><input id="residentSearch" class="input" type="search" placeholder="Комната 3.3.2 или ФИО" autocomplete="off"><div class="profile-hint">Начните вводить номер комнаты или имя.</div><div id="residentResults" class="resident-search-results"><div class="loader">Загружаем жильцов…</div></div><button id="pickerBack" class="secondary" style="margin-top:12px">Назад</button>`;$('#pickerBack').onclick=()=>create(date,h,m);
-  try{const users=(await readResidentDirectory()).filter(u=>u.id!==me.uid&&u.role!=='admin');const render=()=>{const q=$('#residentSearch').value.trim().toLowerCase();const found=users.filter(u=>!q||`${u.room||''} ${u.name||''}`.toLowerCase().includes(q)).slice(0,30);$('#residentResults').innerHTML=found.length?found.map(u=>`<button class="resident-result" data-pick="${u.id}"><b>${esc(u.name||'Без имени')}</b><small>Комната ${esc(u.room||'—')}</small></button>`).join(''):'<div class="empty">Никого не нашли</div>';$$('[data-pick]').forEach(b=>b.onclick=()=>confirmResident(date,h,m,users.find(u=>u.id===b.dataset.pick)))};$('#residentSearch').oninput=render;render()}catch(e){$('#residentResults').innerHTML='<div class="empty">Не удалось загрузить жильцов</div>'}
+function residentPicker(date,h,m){
+  return openLaundryResidentPicker(`Машина №${m} · ${fmt(date)} · ${pad(h)}:00–${pad(h+1)}:00`,
+    ()=>create(date,h,m),user=>confirmResident(date,h,m,user));
+}
+async function openLaundryResidentPicker(details,onBack,onPick){
+  $('#sheet').innerHTML=`<h2>Записать жильца</h2><p class="muted">${esc(details)}</p>
+    <label for="residentSearch">Найти жильца</label><input id="residentSearch" class="input" type="search" placeholder="Комната 3.3.2 или ФИО" autocomplete="off">
+    <div id="residentResults" class="resident-search-results"><div class="loader">Загружаем жильцов…</div></div>
+    <button id="pickerBack" class="secondary" type="button">Назад</button>`;
+  $('#pickerBack').onclick=onBack;
+  const search=$('#residentSearch'), results=$('#residentResults');
+  try{
+    const users=(await readResidentDirectory()).filter(u=>u.id!==me?.uid&&u.role!=='admin');
+    if(!results.isConnected)return;
+    const render=()=>{
+      const q=search.value.trim().toLowerCase();
+      const found=users.filter(u=>!q||`${u.room||''} ${u.name||''}`.toLowerCase().includes(q)).slice(0,30);
+      results.innerHTML=found.length?found.map((u,i)=>`<button class="resident-result" type="button" data-pick="${i}"><b>${esc(u.name||'Без имени')}</b><small>Комната ${esc(u.room||'—')}</small></button>`).join(''):'<div class="empty">Никого не нашли</div>';
+      results.querySelectorAll('[data-pick]').forEach(button=>button.onclick=()=>onPick(found[Number(button.dataset.pick)]));
+    };
+    search.oninput=render;
+    render();
+  }catch(error){if(results.isConnected)results.innerHTML='<div class="empty">Не удалось загрузить жильцов</div>'}
 }
 function confirmResident(date,h,m,u){if(!u)return;$('#sheet').innerHTML=`<h2>Подтвердите запись</h2><p class="muted">Машина №${m} · ${fmt(date)} · ${pad(h)}:00–${pad(h+1)}:00</p><div class="selected-resident"><b>${esc(u.name||'Без имени')}</b><div class="meta">Комната ${esc(u.room||'—')}</div></div><div class="limit-note">Эта запись учитывается в лимите того, кто её оформляет.</div><div class="sheet-actions"><button id="residentBack" class="secondary">Назад</button><button id="cSave" class="primary">Забронировать</button></div>`;$('#residentBack').onclick=()=>residentPicker(date,h,m);$('#cSave').onclick=()=>saveBooking(date,h,m,u,$('#cSave'))}
+function canBookForOther(date){return hasAdminAccess()||(leadsSector()&&weekend(date))}
 function create(date,h,m){
-  $('#modal').classList.remove('hidden');const canForOther=hasAdminAccess()||(leadsSector()&&weekend(date));
-  if(!canForOther)return ownBookingDialog(date,h,m);
+  $('#modal').classList.remove('hidden');
+  if(!canBookForOther(date))return ownBookingDialog(date,h,m);
   $('#sheet').innerHTML=`<h2>Кого записываем?</h2><p class="muted">Машина №${m} · ${fmt(date)} · ${pad(h)}:00–${pad(h+1)}:00</p><div class="choice-grid"><button id="bookSelf" class="choice-card">Себя</button><button id="bookOther" class="choice-card">Жильца</button></div>${profile.role==='student_council'?'<div class="limit-note">Лимит студсовета: 20 активных записей, включая записи за других.</div>':'<div class="limit-note">Для администратора лимита нет.</div>'}<button id="choiceCancel" class="secondary" style="margin-top:12px">Отмена</button>`;$('#bookSelf').onclick=()=>ownBookingDialog(date,h,m);$('#bookOther').onclick=()=>residentPicker(date,h,m);$('#choiceCancel').onclick=close;
 }
 function openLaundrySlot(slot, source) {
@@ -3556,7 +3617,7 @@ function openAdminBrsPersonHistory(uid){
         <div class="meta">${esc(t.created_label||t.created_date||"—")}${t.cancelled?" · отменено":""}</div>
         ${hasAdminAccess()&&t.cancelled_by_name?`<div class="meta">Отменил: ${esc(t.cancelled_by_name)}</div>`:""}
         ${t.comment?`<div class="rating-history-comment">${esc(t.comment)}</div>`:""}
-      </div><div class="rating-history-points">${Number(t.points||0)>0?"+":""}${Number(t.points||0)}</div></div>
+      </div><div class="rating-history-points ${Number(t.points||0)<0?"neg":"pos"}">${formatBrsDelta(t.points)}</div></div>
       ${hasAdminAccess()&&!t.cancelled?`<div class="rating-history-actions"><button type="button" data-admin-rating-cancel="${t.id}">Отменить операцию</button></div>`:""}
     </div>`).join(""):'<div class="glass empty">Операций пока нет</div>'}</div>
     <button id="backRatingPerson" class="secondary" style="margin-top:12px">Назад к профилю</button>`;
@@ -3664,7 +3725,21 @@ async function getBrsUsers(){if(brsUsers.length)return brsUsers;const s=await ge
 async function getPublicTxFor(uid){const s=await getDocs(query(collection(db,"brs_transactions"),where("student_uid","==",uid)));return s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.created_ms||0)-(a.created_ms||0))}
 function txSum(a){return a.filter(x=>!x.cancelled).reduce((n,x)=>n+Number(x.points||0),0)}
 function monthSum(a){const d=new Date(),key=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;return a.filter(x=>!x.cancelled&&String(x.created_date||"").startsWith(key)).reduce((n,x)=>n+Number(x.points||0),0)}
-function txHtml(t,adminExtra="",clickable=true){const p=Number(t.points||0);return `<div class="glass brs-tx ${t.cancelled?'brs-cancelled':''}" ${clickable?`data-tx="${esc(t.id||'')}"`:''}><div class="brs-tx-top"><div><div class="brs-reason">${esc(t.reason_name||"Без основания")}</div><div class="brs-meta">${esc(t.student_name||"")}${t.student_room?` · комната ${esc(t.student_room)}`:""}<br>${esc(t.created_label||t.created_date||"")}${t.cancelled?" · отменено":""}${adminExtra}</div></div><div class="brs-points ${p>=0?'pos':'neg'}">${p>0?'+':''}${p}</div></div>${t.comment?`<div class="brs-meta" style="margin-top:8px">${esc(t.comment)}</div>`:""}</div>`}
+function formatBrsDelta(value){
+  const points=Number(value)||0;
+  return points<0?`−${Math.abs(points)}`:points>0?`+${points}`:"0";
+}
+function txHtml(t,adminExtra="",clickable=true){
+  const subject=[t.student_name,t.student_room?`комната ${t.student_room}`:""].filter(Boolean).join(" · ");
+  return `<div class="glass brs-tx ${t.cancelled?"brs-cancelled":""}" ${clickable?`data-tx="${esc(t.id||"")}"`:""}>
+    <div class="brs-tx-top"><div>
+      <div class="brs-reason">${esc(t.reason_name||"Без основания")}</div>
+      <div class="brs-meta brs-tx-date">${esc(t.created_label||t.created_date||"")}${t.cancelled?" · отменено":""}</div>
+      ${subject||adminExtra?`<div class="brs-meta">${esc(subject)}${adminExtra}</div>`:""}
+      ${t.comment?`<div class="brs-meta brs-tx-comment">${esc(t.comment)}</div>`:""}
+    </div><div class="brs-points ${Number(t.points||0)<0?"neg":"pos"}">${formatBrsDelta(t.points)}</div></div>
+  </div>`;
+}
 function russianCount(n,one,few,many){const a=Math.abs(Number(n)),m=a%100;if(m>=11&&m<=14)return many;const d=a%10;return d===1?one:d>=2&&d<=4?few:many}
 async function renderBrsHome(){const personal=$("#brsPersonal"),work=$("#brsWork");personal.innerHTML='<div class="loader">Загружаем баллы…</div>';work.innerHTML="";try{const tx=await getPublicTxFor(me.uid),score=txSum(tx),month=monthSum(tx);personal.innerHTML=`<div class="glass brs-score brs-manager-card"><div class="who">${esc(profile.name||"Пользователь")}</div><div class="score">${score} ${russianCount(score,"балл","балла","баллов")}</div><div class="month">За этот месяц: ${month>0?'+':''}${month}</div><button id="myBrsHistory" class="small" style="margin-top:12px">Посмотреть мою историю →</button></div>`;$("#myBrsHistory").onclick=()=>{brsHistoryMode="received";brsPage("history")};if(brsManager()){const users=await getBrsUsers();work.innerHTML=`<div class="glass brs-search"><div class="item-title">Управление БРС</div><div class="meta">${users.length} ${russianCount(users.length,"жилец","жильца","жильцов")} · быстрый поиск и операции</div><div class="brs-actions"><button id="quickPlus" class="brs-plus">+ Начислить</button><button id="quickMinus" class="brs-minus">− Списать</button></div></div>`;$("#quickPlus").onclick=()=>{brsOperationSign=1;brsPage("operation")};$("#quickMinus").onclick=()=>{brsOperationSign=-1;brsPage("operation")}}}catch(e){personal.innerHTML='<div class="glass empty">Не удалось загрузить БРС. Проверь правила Firestore.</div>'}}
 async function renderBrsHistory(){const box=$("#brsHistory");box.innerHTML='<div class="loader">Загружаем…</div>';try{if(hasAdminAccess()){box.innerHTML=`<div class="brs-segment"><button id="histMine" class="${brsHistoryMode==='received'?'active':''}">Моя история</button><button id="histOps" class="${brsHistoryMode==='ops'?'active':''}">Операции БРС</button></div><div id="brsHistBody"></div>`;$("#histMine").onclick=()=>{brsHistoryMode="received";renderBrsHistory()};$("#histOps").onclick=()=>{brsHistoryMode="ops";renderBrsHistory()};if(brsHistoryMode==="received"){const a=await getPublicTxFor(me.uid);$("#brsHistBody").innerHTML=a.length?a.map(x=>txHtml(x,"",false)).join(""):'<div class="glass empty">История пока пустая</div>';return}const [audits,liveUsers]=await Promise.all([getDocs(collection(db,"brs_audit")),getDocs(collection(db,"users"))]),liveIds=new Set(liveUsers.docs.map(d=>d.id)),arr=audits.docs.map(d=>({id:d.id,...d.data()})).filter(t=>liveIds.has(t.student_uid)).sort((a,b)=>(b.created_ms||0)-(a.created_ms||0));$("#brsHistBody").innerHTML=`<div class="glass brs-search"><input id="brsAuditSearch" class="input" type="search" placeholder="ФИО, комната или управляющий"></div><div id="brsAuditList" class="brs-list"></div>`;const draw=()=>{const q=$("#brsAuditSearch").value.trim().toLowerCase(),a=arr.filter(x=>!q||`${x.student_name||''} ${x.student_room||''} ${x.created_by_name||''}`.toLowerCase().includes(q));$("#brsAuditList").innerHTML=a.length?a.map(x=>txHtml(x,`<br>Выполнил: ${esc(x.created_by_name||'—')}`)).join(""):'<div class="glass empty">Ничего не найдено</div>';bindTxClicks(a,"audit")};$("#brsAuditSearch").oninput=draw;draw();return}if(brsManager()){box.innerHTML=`<div class="brs-segment"><button class="${brsHistoryMode==='received'?'active':''}" id="histMine">Моя история</button><button class="${brsHistoryMode==='ops'?'active':''}" id="histOps">Мои операции</button></div><div id="brsHistBody"></div>`;$("#histMine").onclick=()=>{brsHistoryMode="received";renderBrsHistory()};$("#histOps").onclick=()=>{brsHistoryMode="ops";renderBrsHistory()};if(brsHistoryMode==="ops"){const snap=await getDocs(collection(db,"brs_manager_ops",me.uid,"items")),a=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.created_ms||0)-(a.created_ms||0));$("#brsHistBody").innerHTML=a.length?a.map(x=>txHtml(x)).join(""):'<div class="glass empty">Вы ещё не проводили операций</div>';bindTxClicks(a,"mine")}else{const a=await getPublicTxFor(me.uid);$("#brsHistBody").innerHTML=a.length?a.map(x=>txHtml(x,"",false)).join(""):'<div class="glass empty">История пока пустая</div>'}return}const a=await getPublicTxFor(me.uid);box.innerHTML=a.length?a.map(x=>txHtml(x,"",false)).join(""):'<div class="glass empty">История пока пустая</div>'}catch(e){box.innerHTML='<div class="glass empty">Не удалось загрузить историю</div>'}}
@@ -3756,7 +3831,7 @@ function leaveEvents(){
   if(eventParam())history.replaceState(history.state,"",eventLink(null));
 }
 
-async function renderEvents(id=null){
+async function renderEvents(id=null,startSignup=false){
   const version=++eventScreenVersion, root=$("#eventsContent");
   clearTimeout(eventWithdrawalTimer);
   history.replaceState(history.state,"",eventLink(id));
@@ -3764,7 +3839,10 @@ async function renderEvents(id=null){
   try{
     if(id){
       const detail=await callEvent("details",{id});
-      if(version===eventScreenVersion)renderEventDetail(detail);
+      if(version===eventScreenVersion){
+        renderEventDetail(detail);
+        if(startSignup)$("#eventJoin")?.click();
+      }
       return;
     }
     const {events,canCreate}=await callEvent("list");
@@ -3774,15 +3852,26 @@ async function renderEvents(id=null){
       ${canCreate?'<button id="newCampusEvent" class="primary small" type="button">Создать</button>':''}
     </header>
     <div class="events-list">${events.length?events.map(event=>`
-      <button class="glass event-card" type="button" data-event-id="${event.id}">
-        <time datetime="${new Date(event.startsAt).toISOString()}">${esc(eventDate(event.startsAt))} · МСК</time>
-        <strong>${esc(event.title)}</strong>
-        <span class="event-status ${event.registrationOpen?"is-open":""}">${eventStatus(event)}</span>
-      </button>`).join(""):'<div class="glass empty">Мероприятий пока нет</div>'}</div>`;
+      <article class="glass event-card">
+        <button class="event-card-link" type="button" data-event-id="${esc(event.id)}"><strong>${esc(event.title)}</strong></button>
+        <div class="event-card-meta">
+          <time datetime="${new Date(event.startsAt).toISOString()}">${esc(eventDate(event.startsAt))} · МСК</time>
+          <span class="event-status ${event.registrationOpen?"is-open":""}">${eventStatus(event)}</span>
+        </div>
+        ${event.membership||event.registrationOpen?`<div class="event-card-footer">
+          ${event.membership==='participant'?'<span class="event-membership">Вы записаны</span>'
+            :event.membership==='organizer'?'<span class="event-membership">Вы организатор</span>'
+              :`<button class="primary" type="button" data-event-signup="${esc(event.id)}" aria-label="Участвовать · ${esc(event.title)}">Участвовать</button>`}
+        </div>`:""}
+      </article>`).join(""):'<div class="glass empty">Мероприятий пока нет</div>'}</div>`;
     if($("#newCampusEvent"))$("#newCampusEvent").onclick=event=>openNewEvent(event.currentTarget);
     root.querySelectorAll("[data-event-id]").forEach(button=>button.onclick=()=>{
       window.scrollTo(0,0);
       renderEvents(button.dataset.eventId);
+    });
+    root.querySelectorAll("[data-event-signup]").forEach(button=>button.onclick=()=>{
+      window.scrollTo(0,0);
+      renderEvents(button.dataset.eventSignup,true);
     });
   }catch(error){
     if(version!==eventScreenVersion)return;
@@ -3800,10 +3889,12 @@ function renderEventDetail({event,mine,manage,canSeeRoster,canMark,canFinish,can
   const organizers=entries.filter(item=>item.kind==="organizer");
   root.innerHTML=`<button id="eventBack" class="secondary small event-back" type="button">← Мероприятия</button>
     <article class="glass event-panel">
-      <time datetime="${new Date(event.startsAt).toISOString()}">${esc(eventDate(event.startsAt))} · МСК</time>
       <h1>${esc(event.title)}</h1>
+      <div class="event-card-meta">
+        <time datetime="${new Date(event.startsAt).toISOString()}">${esc(eventDate(event.startsAt))} · МСК</time>
+        <span class="event-status ${event.registrationOpen?"is-open":""}">${eventStatus(event)}</span>
+      </div>
       <p class="event-description">${esc(event.description)}</p>
-      <div class="event-status ${event.registrationOpen?"is-open":""}">${eventStatus(event)}</div>
       ${event.registrationFrom!=null||event.registrationUntil!=null?`<p class="meta">Запись ${event.registrationFrom!=null?"с "+esc(eventDate(event.registrationFrom)):""}${event.registrationUntil!=null?" до "+esc(eventDate(event.registrationUntil)):""} (МСК)</p>`:""}
       ${mine?`<p class="event-membership">${mine.kind==="organizer"?"Вы в числе организаторов":`Вы записаны · ${esc(mine.category)}${mine.present?" · Явка подтверждена":""}`}</p>`:""}
       <div class="event-actions">
@@ -3953,8 +4044,9 @@ async function eventAction(button,status,work){
 
 async function openNewEvent(source){
   $("#modal").classList.remove("hidden");
-  $("#sheet").innerHTML=`<form id="newEventForm" class="event-form">
+  $("#sheet").innerHTML=`<form id="newEventForm" class="event-form scrolling-sheet-form">
     <h2>Новое мероприятие</h2>
+    <div class="sheet-form-body">
     <label for="eventTitle">Название</label><input id="eventTitle" class="input" maxlength="120" required>
     <label for="eventDescription">Описание</label><textarea id="eventDescription" class="input" rows="3" maxlength="2500" required></textarea>
     <label for="eventStartsAt">Дата и время (МСК)</label><input id="eventStartsAt" class="input" type="datetime-local" required>
@@ -3976,6 +4068,7 @@ async function openNewEvent(source){
         <div id="eventOrganizerPicker" class="event-picker" aria-live="polite"></div>
       </details>
     </fieldset>
+    </div>
     <div class="sheet-actions"><button id="eventNewCancel" class="secondary" type="button">Отмена</button>
       <button id="eventPublish" class="primary" type="submit">Создать</button></div>
     <p id="eventCreateMessage" class="event-message" role="status"></p>
@@ -4082,7 +4175,7 @@ async function eventAutomationDialog(reason){
   }
 }
 
-function reasonDialog(r=null){const editing=!!r;$("#modal").classList.remove("hidden");$("#sheet").innerHTML=`<h2>${editing?'Изменить основание':'Новое основание'}</h2><label>Название</label><input id="reasonName" class="input" value="${esc(r?.name||'')}"><label>Тип</label><select id="reasonType" class="input"><option value="credit" ${r?.type==='credit'?'selected':''}>Начисление</option><option value="debit" ${r?.type==='debit'?'selected':''}>Списание</option></select><label>Баллы по умолчанию</label><input id="reasonPoints" class="input" type="number" min="1" step="1" value="${r?Math.abs(Number(r.default_points||0)):''}"><label>Категория</label><input id="reasonCategory" class="input" placeholder="Например, порядок" value="${esc(r?.category||'')}"><div class="brs-permission-box reason-switches"><div class="brs-switch-row"><div><b>Разрешить изменять количество баллов</b><div class="meta">Управляющий сможет изменить стандартное значение при операции</div></div><label class="ios-switch"><input id="reasonCustom" type="checkbox" ${r?.allow_custom_points===true?'checked':''}><span></span></label></div><div class="brs-switch-row"><div><b>Основание активно</b><div class="meta">Выключенное основание не показывается при новых операциях</div></div><label class="ios-switch"><input id="reasonActive" type="checkbox" ${r?.active===false?'':'checked'}><span></span></label></div></div>${editing?'<button id="reasonAutomation" class="secondary event-back" type="button">Автоматизация</button>':""}<div class="sheet-actions"><button id="reasonCancel" class="secondary">Без изменений</button><button id="reasonSave" class="primary">${editing?'Подтвердить изменения':'Сохранить'}</button></div>`;$("#reasonCancel").onclick=close;if(editing)$("#reasonAutomation").onclick=()=>eventAutomationDialog(r);$("#reasonSave").onclick=async()=>{const name=$("#reasonName").value.trim(),pts=Math.abs(Number($("#reasonPoints").value||0));if(!name||!pts)return toast("Заполните название и баллы");const btn=$("#reasonSave");btn.disabled=true;btn.textContent=editing?'Подтверждаем…':'Сохраняем…';try{const data={name,type:$("#reasonType").value,default_points:pts,category:$("#reasonCategory").value.trim(),allow_custom_points:$("#reasonCustom").checked,active:$("#reasonActive").checked,updated_at:serverTimestamp()};if(editing)await updateDoc(doc(db,"brs_reasons",r.id),data);else{const ref=doc(collection(db,"brs_reasons"));await setDoc(ref,{...data,created_at:serverTimestamp()})}close();toast(editing?"Изменения сохранены":"Основание добавлено");renderBrsManage()}catch(e){btn.disabled=false;btn.textContent=editing?'Подтвердить изменения':'Сохранить';toast("Не удалось сохранить основание")}}}
+function reasonDialog(r=null){const editing=!!r;$("#modal").classList.remove("hidden");$("#sheet").innerHTML=`<div class="scrolling-sheet-form"><h2>${editing?'Изменить основание':'Новое основание'}</h2><div class="sheet-form-body"><label>Название</label><input id="reasonName" class="input" value="${esc(r?.name||'')}"><label>Тип</label><select id="reasonType" class="input"><option value="credit" ${r?.type==='credit'?'selected':''}>Начисление</option><option value="debit" ${r?.type==='debit'?'selected':''}>Списание</option></select><label>Баллы по умолчанию</label><input id="reasonPoints" class="input" type="number" min="1" step="1" value="${r?Math.abs(Number(r.default_points||0)):''}"><label>Категория</label><input id="reasonCategory" class="input" placeholder="Например, порядок" value="${esc(r?.category||'')}"><div class="brs-permission-box reason-switches"><div class="brs-switch-row"><div><b>Разрешить изменять количество баллов</b><div class="meta">Управляющий сможет изменить стандартное значение при операции</div></div><label class="ios-switch"><input id="reasonCustom" type="checkbox" ${r?.allow_custom_points===true?'checked':''}><span></span></label></div><div class="brs-switch-row"><div><b>Основание активно</b><div class="meta">Выключенное основание не показывается при новых операциях</div></div><label class="ios-switch"><input id="reasonActive" type="checkbox" ${r?.active===false?'':'checked'}><span></span></label></div></div>${editing?'<button id="reasonAutomation" class="secondary event-back" type="button">Автоматизация</button>':""}</div><div class="sheet-actions"><button id="reasonCancel" class="secondary">Без изменений</button><button id="reasonSave" class="primary">${editing?'Подтвердить изменения':'Сохранить'}</button></div></div>`;$("#reasonCancel").onclick=close;if(editing)$("#reasonAutomation").onclick=()=>eventAutomationDialog(r);$("#reasonSave").onclick=async()=>{const name=$("#reasonName").value.trim(),pts=Math.abs(Number($("#reasonPoints").value||0));if(!name||!pts)return toast("Заполните название и баллы");const btn=$("#reasonSave");btn.disabled=true;btn.textContent=editing?'Подтверждаем…':'Сохраняем…';try{const data={name,type:$("#reasonType").value,default_points:pts,category:$("#reasonCategory").value.trim(),allow_custom_points:$("#reasonCustom").checked,active:$("#reasonActive").checked,updated_at:serverTimestamp()};if(editing)await updateDoc(doc(db,"brs_reasons",r.id),data);else{const ref=doc(collection(db,"brs_reasons"));await setDoc(ref,{...data,created_at:serverTimestamp()})}close();toast(editing?"Изменения сохранены":"Основание добавлено");renderBrsManage()}catch(e){btn.disabled=false;btn.textContent=editing?'Подтвердить изменения':'Сохранить';toast("Не удалось сохранить основание")}}}
 
 
 
